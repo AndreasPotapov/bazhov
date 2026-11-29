@@ -811,9 +811,9 @@ export default function App() {
         .page-content p { font-size: 1rem; line-height: 1.7; color: var(--color-text); margin: 0 0 16px; }
         .search-area { margin-bottom: 40px; }
         .search-line { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-        .search-input { flex: 1 1 320px; min-width: 0; min-height: 56px; padding: 0 20px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: 1rem; font-family: var(--font-body); outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
-        .search-input:focus { border-color: var(--color-green); box-shadow: 0 0 0 3px rgb(49 86 63 / 20%); }
-        .search-input::placeholder { color: var(--color-muted); }
+        .search-input-inner { width: 100%; min-height: 52px; padding: 0 12px 0 20px; border: none; background: transparent; color: var(--color-text); font-size: 1rem; font-family: var(--font-body); outline: none; }
+        .search-input-inner::placeholder { color: var(--color-muted); }
+        .search-input-inner::-webkit-search-cancel-button { -webkit-appearance: none; }
         .filters-button { padding: 0 22px; min-height: 56px; border: 1.5px solid var(--color-green); border-radius: 6px; background: transparent; color: var(--color-green); font-family: var(--font-body); font-weight: 500; font-size: 0.95rem; white-space: nowrap; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
         .filters-button:hover, .filters-button.active { background: var(--color-green); color: #fff !important; }
         .filters-panel { margin-top: 16px; padding: 24px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
@@ -964,30 +964,51 @@ export default function App() {
             </section>
 
             <section className="search-area" aria-label="Поиск и фильтры">
-              <div className="search-line">
-                <input
-                  className="search-input"
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={fullTextEnabled ? "Поиск по тексту книг..." : "Поиск по названию, автору, издательству..."}
-                  aria-label="Поиск по каталогу"
-                />
-                
-                {/* Тумблер полнотекстового поиска */}
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
-                  <label className="switch">
-                    <input 
-                      type="checkbox" 
-                      checked={fullTextEnabled} 
-                      onChange={handleToggleFullText} 
-                      disabled={indexLoading}
-                    />
-                    <span className="slider-round"></span>
-                  </label>
-                  <span style={{ fontSize: "0.9rem", color: "var(--color-text)", whiteSpace: "nowrap" }}>
-                    {indexLoading ? `Загрузка ${indexProgress}%` : "Поиск в тексте"}
-                  </span>
+                            <div className="search-line">
+                {/* Общий контейнер для инпута и тумблера */}
+                <div style={{ 
+                  display: "flex", 
+                  alignItems: "center", 
+                  flex: "1 1 320px", 
+                  background: "var(--color-surface)", 
+                  border: "1.5px solid var(--color-border)", 
+                  borderRadius: "6px", 
+                  paddingRight: "12px",
+                  transition: "border-color 0.15s, box-shadow 0.15s"
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = "var(--color-green)";
+                  e.currentTarget.style.boxShadow = "0 0 0 3px rgb(49 86 63 / 20%)";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = "var(--color-border)";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
+                >
+                  <input
+                    className="search-input-inner"
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder={fullTextEnabled ? "Поиск по тексту..." : "Поиск по каталогу..."}
+                    aria-label="Поиск по каталогу"
+                  />
+                  
+                  {/* Тумблер внутри прямоугольника */}
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                    <label className="switch" style={{ margin: 0 }}>
+                      <input 
+                        type="checkbox" 
+                        checked={fullTextEnabled} 
+                        onChange={handleToggleFullText} 
+                        disabled={indexLoading}
+                      />
+                      <span className="slider-round"></span>
+                    </label>
+                    <span style={{ fontSize: "0.85rem", color: "var(--color-muted)", whiteSpace: "nowrap", userSelect: "none" }}>
+                      {indexLoading ? `${indexProgress}%` : "Текст"}
+                    </span>
+                  </div>
                 </div>
 
                 <button
