@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "just-use-native-fetch": "^1.0.0",
+    "minisearch": "^7.2.0",
     "multilingual-stemmer": "^2.2.1",
     "papaparse": "^5.7.0",
     "pdfjs-dist": "^6.5.438",

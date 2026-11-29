@@ -5,6 +5,7 @@ import { russian } from "multilingual-stemmer";
 import { books as seedBooks } from "./data/books";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import MiniSearch from "minisearch";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -368,13 +369,14 @@ function matchesSearch(book: Book, query: string): boolean {
   const bookStemList = bookStems(book);
   return queryStems.every((stem) => bookStemList.includes(stem));
 }
+
 function sanitizeFilename(name: string): string {
-    return name
-      .replace(/[\/\\:*?"<>|]/g, "_")   // запрещённые символы Windows/Mac
-      .replace(/\s+/g, " ")              // множественные пробелы → один
-      .trim()
-      .slice(0, 200) || "book";          // ограничение длины и fallback
-  }
+  return name
+    .replace(/[\/\\:*?"<>|]/g, "_")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 200) || "book";
+}
 
 function getPdfUrl(book: Book): string {
   if (book.pdfUrl && book.pdfUrl.startsWith("http")) return book.pdfUrl;
@@ -517,7 +519,7 @@ function TocModal({ book, onClose }: { book: Book; onClose: () => void }) {
 
 // --- ПРИЛОЖЕНИЕ ---
 export default function App() {
-    const books = useMemo(() => {
+  const books = useMemo(() => {
     return (seedBooks as any[])
       .map((b: any) => normalizeBook(b))
       .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
@@ -538,6 +540,11 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState<"catalog" | "about" | "download">("catalog");
 
+  const [fullTextEnabled, setFullTextEnabled] = useState(false);
+  const [searchIndex, setSearchIndex] = useState<MiniSearch | null>(null);
+  const [indexLoading, setIndexLoading] = useState(false);
+  const [indexProgress, setIndexProgress] = useState(0);
+
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     const saved = localStorage.getItem("theme");
     const t = saved === "dark" ? "dark" : "light";
@@ -552,7 +559,7 @@ export default function App() {
 
   useEffect(() => {
     setVisibleCount(5);
-  }, [query, selectedCategories, selectedGenres, yearRange, filterAuthor, filterPublisher, filterRack, filterShelf]);
+  }, [query, selectedCategories, selectedGenres, yearRange, filterAuthor, filterPublisher, filterRack, filterShelf, fullTextEnabled]);
 
   const filterableBooks = useMemo(() => books.filter((book: Book) => book.published !== false), [books]);
 
@@ -572,10 +579,72 @@ export default function App() {
     (filterRack ? 1 : 0) +
     (filterShelf ? 1 : 0);
 
+  const handleToggleFullText = async () => {
+    const nextState = !fullTextEnabled;
+    setFullTextEnabled(nextState);
+
+    if (nextState && !searchIndex && !indexLoading) {
+      setIndexLoading(true);
+      setIndexProgress(0);
+      try {
+        const response = await fetch("https://storage.yandexcloud.net/bazhov-library-files/search/index.json");
+        if (!response.ok) throw new Error("Ошибка загрузки индекса");
+        
+        const contentLength = response.headers.get("Content-Length");
+        const total = contentLength ? parseInt(contentLength, 10) : 0;
+        
+        const reader = response.body?.getReader();
+        let loaded = 0;
+        const chunks: Uint8Array[] = [];
+        
+        if (reader) {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value) {
+              chunks.push(value);
+              loaded += value.length;
+              if (total) setIndexProgress(Math.round((loaded / total) * 100));
+            }
+          }
+        }
+        
+        const allChunks = new Uint8Array(loaded);
+        let offset = 0;
+        for (const chunk of chunks) {
+          allChunks.set(chunk, offset);
+          offset += chunk.length;
+        }
+        
+        const jsonString = new TextDecoder().decode(allChunks);
+        const index = MiniSearch.loadJSON(jsonString, {
+          fields: ["text"],
+          storeFields: ["text"],
+          searchOptions: { boost: { text: 2 }, fuzzy: 0.2, prefix: true }
+        });
+        setSearchIndex(index);
+      } catch (e) {
+        console.error("Ошибка загрузки поискового индекса:", e);
+        setFullTextEnabled(false);
+      } finally {
+        setIndexLoading(false);
+      }
+    }
+  };
+
   const visibleBooks = useMemo(() => {
     return books.filter((book: Book) => {
       if (book.published === false) return false;
-      if (!matchesSearch(book, query)) return false;
+
+      if (query.trim()) {
+        if (fullTextEnabled && searchIndex) {
+          const textResults = searchIndex.search(query);
+          const validIds = textResults.map(r => r.id);
+          if (!validIds.includes(book.id)) return false;
+        } else {
+          if (!matchesSearch(book, query)) return false;
+        }
+      }
 
       if (selectedGenres.length > 0 || selectedCategories.length > 0) {
         const categoryGenres = selectedCategories.flatMap(catName => {
@@ -607,7 +676,7 @@ export default function App() {
 
       return true;
     });
-  }, [books, query, selectedCategories, selectedGenres, yearRange, filterAuthor, filterPublisher, filterRack, filterShelf]);
+  }, [books, query, selectedCategories, selectedGenres, yearRange, filterAuthor, filterPublisher, filterRack, filterShelf, fullTextEnabled, searchIndex]);
 
   const getRackName = (rack: string | undefined): string => {
     if (!rack) return "—";
@@ -621,38 +690,38 @@ export default function App() {
     setSelectedBook(randomBook);
     setMenuOpen(false);
   };
+
   const handleDownloadPdf = async (book: Book) => {
-  const url = getPdfUrl(book);
-  if (!url) return;
+    const url = getPdfUrl(book);
+    if (!url) return;
 
-  // Для локальных путей (не http) — просто открываем в новой вкладке
-  if (!url.startsWith("http")) {
-    window.open(url, "_blank");
-    return;
-  }
+    if (!url.startsWith("http")) {
+      window.open(url, "_blank");
+      return;
+    }
 
-  try {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const blob = await response.blob();
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
 
-    const title = sanitizeFilename(book.title || book.id);
-    const filename = `${title}.pdf`;
+      const title = sanitizeFilename(book.title || book.id);
+      const filename = `${title}.pdf`;
 
-    const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = blobUrl;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(blobUrl);
-  } catch (e) {
-    console.error("[Download] Ошибка:", e);
-    // Fallback — открыть в новой вкладке, если fetch не сработал
-    window.open(url, "_blank");
-  }
-};
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+    } catch (e) {
+      console.error("[Download] Ошибка:", e);
+      window.open(url, "_blank");
+    }
+  };
+
   const handleDownloadCsv = () => {
     const headers = [
       "ID", "Название", "Автор", "Год", "Издательство", "Категории",
@@ -736,7 +805,7 @@ export default function App() {
         .page-title { font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--color-green); margin: 0 0 20px; }
         .page-content p { font-size: 1rem; line-height: 1.7; color: var(--color-text); margin: 0 0 16px; }
         .search-area { margin-bottom: 40px; }
-        .search-line { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
+        .search-line { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
         .search-input { flex: 1 1 320px; min-width: 0; min-height: 56px; padding: 0 20px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: 1rem; font-family: var(--font-body); outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
         .search-input:focus { border-color: var(--color-green); box-shadow: 0 0 0 3px rgb(49 86 63 / 20%); }
         .search-input::placeholder { color: var(--color-muted); }
@@ -804,6 +873,16 @@ export default function App() {
         .footer-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px; }
         .logo-placeholder { width: 140px; height: 70px; background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--color-muted); text-align: center; padding: 8px; }
         .footer-copyright { margin: 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
+        
+        /* --- ТУМБЛЕР --- */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-round { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+        .slider-round:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-round { background-color: var(--color-green); }
+        input:checked + .slider-round:before { transform: translateX(20px); }
+        input:disabled + .slider-round { opacity: 0.6; cursor: not-allowed; }
+
         @media (max-width: 700px) {
           .app { padding: 20px 16px 60px; }
           .topbar { margin-bottom: 24px; padding-bottom: 16px; }
@@ -811,8 +890,8 @@ export default function App() {
           .tag { grid-column: 1; grid-row: auto; }
           .cover-wrap { grid-column: 1; grid-row: auto; justify-self: center; width: 140px; }
           .book-info { grid-column: 1; grid-row: auto; width: 100%; }
-          .search-line { flex-direction: row; align-items: stretch; flex-wrap: nowrap; gap: 8px; }
-          .search-input { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 12px; font-size: 0.9rem; }
+          .search-line { flex-direction: row; align-items: stretch; flex-wrap: wrap; gap: 8px; }
+          .search-input { flex: 1 1 100%; min-height: 46px; padding: 0 12px; font-size: 0.9rem; }
           .search-input::placeholder { font-size: 0.82rem; }
           .filters-button { min-height: 46px; padding: 0 12px; font-size: 0.82rem; }
           .modal { padding: 24px; }
@@ -886,9 +965,26 @@ export default function App() {
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Поиск по названию, автору, издательству, шкафу, полке…"
+                  placeholder={fullTextEnabled ? "Поиск по тексту книг..." : "Поиск по названию, автору, издательству..."}
                   aria-label="Поиск по каталогу"
                 />
+                
+                {/* Тумблер полнотекстового поиска */}
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                  <label className="switch">
+                    <input 
+                      type="checkbox" 
+                      checked={fullTextEnabled} 
+                      onChange={handleToggleFullText} 
+                      disabled={indexLoading}
+                    />
+                    <span className="slider-round"></span>
+                  </label>
+                  <span style={{ fontSize: "0.9rem", color: "var(--color-text)", whiteSpace: "nowrap" }}>
+                    {indexLoading ? `Загрузка ${indexProgress}%` : "Поиск в тексте"}
+                  </span>
+                </div>
+
                 <button
                   type="button"
                   className={`filters-button ${activeFilterCount > 0 ? "active" : ""}`}
@@ -1042,13 +1138,13 @@ export default function App() {
                             )}
                             {fileUrl && (
                               <a
-                              href={fileUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={(e) => { e.preventDefault(); handleDownloadPdf(book); }}
-                            >
-                              Скачать PDF
-                            </a>
+                                href={fileUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                onClick={(e) => { e.preventDefault(); handleDownloadPdf(book); }}
+                              >
+                                Скачать PDF
+                              </a>
                             )}
                           </div>
                         </div>
@@ -1114,7 +1210,6 @@ export default function App() {
             <p><strong>Аннотация:</strong> {selectedBook.annotation || "—"}</p>
               
             <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap", alignItems: "center" }}>
-              
               {getPdfUrl(selectedBook) && (
                 <a href={getPdfUrl(selectedBook)} target="_blank" rel="noreferrer">Открыть PDF</a>
               )}
