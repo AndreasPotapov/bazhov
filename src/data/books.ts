@@ -25,6 +25,32 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0006",
+    "title": "Горькая линия",
+    "authors": [
+      "Иван Шухов"
+    ],
+    "year": 1940,
+    "publisher": "",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Романы",
+      "Историческая проза"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0006",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0006.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0005",
     "title": "На Урале",
     "authors": [
