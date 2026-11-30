@@ -1,3 +1,5 @@
+export type TocEntry = { title: string; page: number };
+
 export type Book = {
   id: string;
   title: string;
@@ -18,6 +20,7 @@ export type Book = {
   ocrUrl?: string;
   coverUrl?: string;
   processing?: boolean;
+  toc?: TocEntry[];
 };
 
 export const books: Book[] = [
@@ -28,7 +31,7 @@ export const books: Book[] = [
       "Иван Шухов"
     ],
     "year": 1940,
-    "publisher": "",
+    "publisher": "Казахстанское издательство художественной литературы",
     "categories": [
       "Художественная литература"
     ],
@@ -37,16 +40,16 @@ export const books: Book[] = [
       "Романы",
       "Историческая проза"
     ],
-    "annotation": "",
+    "annotation": "Горькая линия - одно из линейных укреплений между Яиком и Иртышом, защищавших южные рубежи Российской империи с середины XVIII и до начала XX века от набегов азиатских кочевников. Охрана таких укреплений традиционно была возложена на казаков. И далеко не всегда их жизнь на границе протекала неспешно и мирно...\nРоман Ивана Петровича Шухова повествует о событиях, происходивших в Яицкой степи в канун Первой мировой войны.",
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0006",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0006.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0006_cover.jpg",
     "processing": false,
-    "toc": [],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0006_cover.jpg"
+    "toc": []
   },
   {
     "id": "B-0005",
