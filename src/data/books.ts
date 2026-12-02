@@ -25,33 +25,6 @@ export type Book = {
 
 export const books: Book[] = [
   {
-    "id": "B-0006",
-    "title": "Горькая линия",
-    "authors": [
-      "Иван Шухов"
-    ],
-    "year": 1940,
-    "publisher": "Казахстанское издательство художественной литературы",
-    "categories": [
-      "Художественная литература"
-    ],
-    "category": "Художественная литература",
-    "genres": [
-      "Романы",
-      "Историческая проза"
-    ],
-    "annotation": "Горькая линия - одно из линейных укреплений между Яиком и Иртышом, защищавших южные рубежи Российской империи с середины XVIII и до начала XX века от набегов азиатских кочевников. Охрана таких укреплений традиционно была возложена на казаков. И далеко не всегда их жизнь на границе протекала неспешно и мирно...\nРоман Ивана Петровича Шухова повествует о событиях, происходивших в Яицкой степи в канун Первой мировой войны.",
-    "rack": "6",
-    "shelf": "1",
-    "inventoryNumber": "B-0006",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0006.pdf",
-    "published": true,
-    "ocrUrl": "",
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0006_cover.jpg",
-    "processing": false,
-    "toc": []
-  },
-  {
     "id": "B-0005",
     "title": "На Урале",
     "authors": [
@@ -76,6 +49,33 @@ export const books: Book[] = [
     "published": true,
     "ocrUrl": "",
     "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0005_cover.jpg",
+    "processing": false,
+    "toc": []
+  },
+  {
+    "id": "B-0006",
+    "title": "Горькая линия",
+    "authors": [
+      "Иван Шухов"
+    ],
+    "year": 1940,
+    "publisher": "Казахстанское издательство художественной литературы",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Романы",
+      "Историческая проза"
+    ],
+    "annotation": "Горькая линия - одно из линейных укреплений между Яиком и Иртышом, защищавших южные рубежи Российской империи с середины XVIII и до начала XX века от набегов азиатских кочевников. Охрана таких укреплений традиционно была возложена на казаков. И далеко не всегда их жизнь на границе протекала неспешно и мирно...\nРоман Ивана Петровича Шухова повествует о событиях, происходивших в Яицкой степи в канун Первой мировой войны.",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0006",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0006.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0006_cover.jpg",
     "processing": false,
     "toc": []
   }
