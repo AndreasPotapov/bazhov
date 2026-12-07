@@ -25,6 +25,80 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0009",
+    "title": "Путешествие из Петербурга в Москву",
+    "authors": [
+      "А. Радищев"
+    ],
+    "year": 1944,
+    "publisher": "ДЕТГИЗ",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Романы",
+      "Повести",
+      "Детские произведения"
+    ],
+    "annotation": "",
+    "rack": "2",
+    "shelf": "1",
+    "inventoryNumber": "B-0009",
+    "pdfUrl": "",
+    "published": false,
+    "ocrUrl": "",
+    "toc": []
+  },
+  {
+    "id": "B-0008",
+    "title": "Письма О Жизни",
+    "authors": [
+      "..."
+    ],
+    "year": 1936,
+    "publisher": "Свердловское Областное Издательство",
+    "categories": [
+      "Сборники и собрания сочинений"
+    ],
+    "category": "Сборники и собрания сочинений",
+    "genres": [
+      "Коллективные литературные сборники"
+    ],
+    "annotation": "",
+    "rack": "2",
+    "shelf": "1",
+    "inventoryNumber": "B-0008",
+    "pdfUrl": "",
+    "published": false,
+    "ocrUrl": "",
+    "toc": []
+  },
+  {
+    "id": "B-0007",
+    "title": "Избранное",
+    "authors": [
+      "Леонид Леонов"
+    ],
+    "year": 1946,
+    "publisher": "ОГИЗ ГОСЛИТИЗДАТ",
+    "categories": [
+      "Сборники и собрания сочинений"
+    ],
+    "category": "Сборники и собрания сочинений",
+    "genres": [
+      "Избранные произведения"
+    ],
+    "annotation": "",
+    "rack": "2",
+    "shelf": "1",
+    "inventoryNumber": "B-0007",
+    "pdfUrl": "",
+    "published": false,
+    "ocrUrl": "",
+    "toc": []
+  },
+  {
     "id": "B-0005",
     "title": "На Урале",
     "authors": [
