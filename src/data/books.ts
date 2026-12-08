@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0014",
+    "title": "Сборник Грамматических Упражнений",
+    "authors": [
+      "В. Н. Сатаров"
+    ],
+    "year": 1913,
+    "publisher": "Товарищество И. Д. Сытина",
+    "categories": [
+      "Учебные и методические издания"
+    ],
+    "category": "Учебные и методические издания",
+    "genres": [
+      "Сборники упражнений"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0014",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0014.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0013",
     "title": "О Природе Вирусов И Микробов",
     "authors": [
