@@ -25,6 +25,30 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0010",
+    "title": "Избранное",
+    "authors": [
+      "Леонид Леонов"
+    ],
+    "year": 1946,
+    "publisher": "ОГИЗ ГОСЛИТИЗДАТ",
+    "categories": [
+      "Сборники и собрания сочинений"
+    ],
+    "category": "Сборники и собрания сочинений",
+    "genres": [
+      "Избранные произведения"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0010",
+    "pdfUrl": "",
+    "published": true,
+    "ocrUrl": "",
+    "toc": []
+  },
+  {
     "id": "B-0009",
     "title": "Путешествие из Петербурга в Москву",
     "authors": [
