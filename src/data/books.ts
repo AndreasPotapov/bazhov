@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 export type TocEntry = { title: string; page: number };
 
+=======
+>>>>>>> a27cce5bc1acd79912cd818bee7560700d155c66
 export type Book = {
   id: string;
   title: string;
@@ -20,7 +23,6 @@ export type Book = {
   ocrUrl?: string;
   coverUrl?: string;
   processing?: boolean;
-  toc?: TocEntry[];
 };
 
 export const books: Book[] = [
@@ -144,10 +146,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0011",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0011.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0011.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": []
   },
   {
