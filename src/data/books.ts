@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0015",
+    "title": "Сочинения V",
+    "authors": [
+      "И. С. Тургенев"
+    ],
+    "year": 1930,
+    "publisher": "Государственное Издательство",
+    "categories": [
+      "Сборники и собрания сочинений"
+    ],
+    "category": "Сборники и собрания сочинений",
+    "genres": [
+      "Антологии"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0015",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0015.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0014",
     "title": "Сборник Грамматических Упражнений",
     "authors": [
