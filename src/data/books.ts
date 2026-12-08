@@ -75,30 +75,6 @@ export const books: Book[] = [
     "toc": []
   },
   {
-    "id": "B-0007",
-    "title": "Избранное",
-    "authors": [
-      "Леонид Леонов"
-    ],
-    "year": 1946,
-    "publisher": "ОГИЗ ГОСЛИТИЗДАТ",
-    "categories": [
-      "Сборники и собрания сочинений"
-    ],
-    "category": "Сборники и собрания сочинений",
-    "genres": [
-      "Избранные произведения"
-    ],
-    "annotation": "",
-    "rack": "2",
-    "shelf": "1",
-    "inventoryNumber": "B-0007",
-    "pdfUrl": "",
-    "published": false,
-    "ocrUrl": "",
-    "toc": []
-  },
-  {
     "id": "B-0005",
     "title": "На Урале",
     "authors": [
