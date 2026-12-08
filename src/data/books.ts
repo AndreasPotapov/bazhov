@@ -25,6 +25,32 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0011",
+    "title": "Письма О Жизни",
+    "authors": [
+      "-"
+    ],
+    "year": 1936,
+    "publisher": "Свердловское Областное Издательство",
+    "categories": [
+      "Сборники и собрания сочинений",
+      "Художественная литература"
+    ],
+    "category": "Сборники и собрания сочинений",
+    "genres": [
+      "Коллективные литературные сборники",
+      "Письма и переписка"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0011",
+    "pdfUrl": "",
+    "published": true,
+    "ocrUrl": "",
+    "toc": []
+  },
+  {
     "id": "B-0010",
     "title": "Избранное",
     "authors": [
@@ -69,30 +95,6 @@ export const books: Book[] = [
     "rack": "2",
     "shelf": "1",
     "inventoryNumber": "B-0009",
-    "pdfUrl": "",
-    "published": false,
-    "ocrUrl": "",
-    "toc": []
-  },
-  {
-    "id": "B-0008",
-    "title": "Письма О Жизни",
-    "authors": [
-      "..."
-    ],
-    "year": 1936,
-    "publisher": "Свердловское Областное Издательство",
-    "categories": [
-      "Сборники и собрания сочинений"
-    ],
-    "category": "Сборники и собрания сочинений",
-    "genres": [
-      "Коллективные литературные сборники"
-    ],
-    "annotation": "",
-    "rack": "2",
-    "shelf": "1",
-    "inventoryNumber": "B-0008",
     "pdfUrl": "",
     "published": false,
     "ocrUrl": "",
