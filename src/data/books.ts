@@ -1,8 +1,4 @@
-export type TocEntry = {
-  title: string;
-  page?: number;
-  level?: number;
-};
+export type TocEntry = { title: string; page: number };
 
 export type Book = {
   id: string;
