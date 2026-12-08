@@ -25,6 +25,58 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0010",
+    "title": "Избранное",
+    "authors": [
+      "Леонид Леонов"
+    ],
+    "year": 1946,
+    "publisher": "ОГИЗ ГОСЛИТИЗДАТ",
+    "categories": [
+      "Сборники и собрания сочинений"
+    ],
+    "category": "Сборники и собрания сочинений",
+    "genres": [
+      "Избранные произведения"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0010",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0010.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
+    "id": "B-0009",
+    "title": "Путешествие из Петербурга в Москву",
+    "authors": [
+      "А. Радищев"
+    ],
+    "year": 1944,
+    "publisher": "ДЕТГИЗ",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Романы",
+      "Повести",
+      "Детские произведения"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0009",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0009.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0005",
     "title": "На Урале",
     "authors": [
@@ -50,59 +102,6 @@ export const books: Book[] = [
     "ocrUrl": "",
     "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0005_cover.jpg",
     "processing": false,
-    "toc": []
-  },
-  {
-    "id": "B-0010",
-    "title": "Избранное",
-    "authors": [
-      "Леонид Леонов"
-    ],
-    "year": 1946,
-    "publisher": "ОГИЗ ГОСЛИТИЗДАТ",
-    "categories": [
-      "Сборники и собрания сочинений"
-    ],
-    "category": "Сборники и собрания сочинений",
-    "genres": [
-      "Избранные произведения"
-    ],
-    "annotation": "",
-    "rack": "6",
-    "shelf": "1",
-    "inventoryNumber": "B-0010",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0010.pdf",
-    "published": true,
-    "ocrUrl": "",
-    "coverUrl": "",
-    "processing": true,
-    "toc": []
-  },
-  {
-    "id": "B-0009",
-    "title": "Путешествие из Петербурга в Москву",
-    "authors": [
-      "А. Радищев"
-    ],
-    "year": 1944,
-    "publisher": "ДЕТГИЗ",
-    "categories": [
-      "Художественная литература"
-    ],
-    "category": "Художественная литература",
-    "genres": [
-      "Романы",
-      "Повести",
-      "Детские произведения"
-    ],
-    "annotation": "",
-    "rack": "2",
-    "shelf": "1",
-    "inventoryNumber": "B-0009",
-    "pdfUrl": "",
-    "published": false,
-    "ocrUrl": "",
-    "coverUrl": "",
     "toc": []
   },
   {
