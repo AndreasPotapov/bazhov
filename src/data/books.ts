@@ -195,6 +195,7 @@ export const books: Book[] = [
     "inventoryNumber": "B-0009",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0009.pdf",
     "published": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0006_cover.jpg",
     "ocrUrl": "",
     "processing": false,
     "toc": []
