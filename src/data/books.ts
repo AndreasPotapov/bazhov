@@ -40,10 +40,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0015",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0015.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0015.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": []
   },
   {
