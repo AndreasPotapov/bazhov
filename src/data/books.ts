@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0013",
+    "title": "О Природе Вирусов И Микробов",
+    "authors": [
+      "Г. М. Бошьян"
+    ],
+    "year": 1950,
+    "publisher": "МЕДГИЗ",
+    "categories": [
+      "Научные издания"
+    ],
+    "category": "Научные издания",
+    "genres": [
+      "Монографии"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0013",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0013.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0012",
     "title": "Завершим Разгром Кондратьевщины",
     "authors": [
