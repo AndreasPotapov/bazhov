@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0011",
+    "title": "Арифметический Задачник",
+    "authors": [
+      "И. Штёклин"
+    ],
+    "year": 1914,
+    "publisher": "Типография Т-ва И.Д. Сытина",
+    "categories": [
+      "Учебные и методические издания"
+    ],
+    "category": "Учебные и методические издания",
+    "genres": [
+      "Сборники упражнений"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0011",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0011.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0010",
     "title": "Избранное",
     "authors": [
