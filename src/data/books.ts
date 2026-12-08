@@ -25,6 +25,32 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0012",
+    "title": "Завершим Разгром Кондратьевщины",
+    "authors": [
+      "А. А. Садовский"
+    ],
+    "year": 1931,
+    "publisher": "Государственное Издательство Сельскохозяйственной И Колхозно-Кооперативной Литературы",
+    "categories": [
+      "Научные издания"
+    ],
+    "category": "Научные издания",
+    "genres": [
+      "Монографии",
+      "Исторические исследования"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0012",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0012.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0011",
     "title": "Арифметический Задачник",
     "authors": [
