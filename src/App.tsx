@@ -944,7 +944,7 @@ export default function App() {
             background: var(--color-bg); 
             color: var(--color-text); 
             font-family: var(--font-body); 
-            font-size: 16px; 
+            font-size: 18px; 
             line-height: 1.6; 
             -webkit-font-smoothing: antialiased; 
             transition: background-color 0.3s ease, color 0.3s ease;
