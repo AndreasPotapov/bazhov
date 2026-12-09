@@ -846,11 +846,7 @@ export default function App() {
           src: url("${import.meta.env.BASE_URL}fonts/Moniqa-SemBdCondHeading.otf") format("opentype");
           font-weight: 600; font-style: normal; font-display: swap;
         }
-        @font-face {
-          font-family: "Cochin";
-          src: url("${import.meta.env.BASE_URL}fonts/Cochin.ttc");
-          font-weight: 500; font-style: normal; font-display: swap;
-        }
+        
         :root, [data-theme="light"] {
           --color-green: #31563f; --color-green-dark: #254531; --color-green-light: #f0f3ef;
           --color-bg: #f6f5f1; --color-surface: #ffffff; --color-text: #252b25;
