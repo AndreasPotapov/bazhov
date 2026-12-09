@@ -505,7 +505,7 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload }: {
 
       {fileUrl && <PdfCover src={fileUrl} coverUrl={book.coverUrl} alt={`Обложка книги «${book.title}»`} />}
       
-            <div className="book-info">
+      <div className="book-info">
         <h2>
           <button className="title-btn" onClick={onOpen} type="button">
             {book.title}
@@ -520,6 +520,7 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload }: {
             <p><strong>Место хранения</strong>{rackName}, полка № {book.shelf || "—"}</p>
           )}
         </div>
+
         <div className="card-actions">
           <button className="secondary" onClick={onOpen}>Подробнее</button>
           {hasToc && <button className="secondary" onClick={onToc}>Оглавление</button>}
@@ -617,20 +618,17 @@ export default function App() {
   });
 
   const [isAppLoading, setIsAppLoading] = useState(true);
-  const [loadingStage, setLoadingStage] = useState(0);
+  const [loadingStage, setLoadingStage] = useState(0); 
+
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-    useEffect(() => {
-    // Ждем 1 секунду, показываем текст
+  useEffect(() => {
     const timer1 = setTimeout(() => setLoadingStage(1), 1000);
-    // Еще через 0.6 сек текст уезжает, начинаем убирать фон
     const timer2 = setTimeout(() => setLoadingStage(2), 1600);
-    // Еще через 0.6 сек полностью удаляем экран из DOM
     const timer3 = setTimeout(() => setIsAppLoading(false), 2200);
-
     return () => {
       clearTimeout(timer1);
       clearTimeout(timer2);
@@ -831,624 +829,613 @@ export default function App() {
     setTheme(theme === "light" ? "dark" : "light");
   };
 
-  // Форматирование даты ДД/ММ/ГГГГ
   const today = new Date();
   const formattedDate = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
 
   return (
-    <main className={`app ${isAppLoading ? "is-loading" : ""}`}>
-      
-      {/* Экран загрузки */}
-            {isAppLoading && (
-        <div className={`loading-screen stage-${loadingStage}`}>
-          <h1 className="loading-text">Загрузка...</h1>
+    <>
+      {isAppLoading && (
+        <div 
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            backgroundColor: "#31563f",
+            color: "#ffffff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 999999,
+            opacity: loadingStage === 2 ? 0 : 1,
+            transition: "opacity 0.6s ease-in-out",
+            pointerEvents: loadingStage === 2 ? "none" : "all"
+          }}
+        >
+          <h1 
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "3rem",
+              color: "#ffffff",
+              margin: 0,
+              transform: loadingStage >= 1 ? "translateX(-200px)" : "translateX(0)",
+              opacity: loadingStage >= 1 ? 0 : 1,
+              transition: "transform 0.6s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease"
+            }}
+          >
+            Загрузка...
+          </h1>
         </div>
       )}
 
-      <style>{`
-        @font-face {
-          font-family: "Wremena";
-          src: url("${import.meta.env.BASE_URL}fonts/Wremena Bold.otf") format("opentype");
-          font-weight: 700; font-style: normal; font-display: swap;
-        }
-        @font-face {
-          font-family: "Moniqa";
-          src: url("${import.meta.env.BASE_URL}fonts/Moniqa-SemBdCondHeading.otf") format("opentype");
-          font-weight: 600; font-style: normal; font-display: swap;
-        }
-        
-        :root, [data-theme="light"] {
-          --color-green: #31563f; --color-green-dark: #254531; --color-green-light: #f0f3ef;
-          --color-bg: #f6f5f1; --color-surface: #ffffff; --color-text: #252b25;
-          --color-muted: #62675f; --color-border: #e6e3da; --color-danger: #9d3535;
-          --color-warning: #8a5b00; --color-error: #a12f2f;
-          --color-header-bg: #31563f;
-          --color-header-text: #ffffff;
-          --font-display: "Wremena", Georgia, "Times New Roman", serif;
-          --font-body: "Cochin", Georgia, system-ui, -apple-system, serif;
-          transition: background-color 0.3s ease, color 0.3s ease;
-        }
-        [data-theme="dark"] {
-          --color-green: #4a7a5e; --color-green-dark: #31563f; --color-green-light: #2a3a30;
-          --color-bg: #1e1e1e; --color-surface: #2a2826; --color-text: #edece8;
-          --color-muted: #a8a5a0; --color-border: #3a3836; --color-danger: #d35f5f;
-          --color-warning: #e0a04a; --color-error: #e78080;
-          --color-header-bg: #1a2b20;
-          --color-header-text: #edece8;
-        }
-        * { box-sizing: border-box; }
-        body { 
-          margin: 0; 
-          background: var(--color-bg); 
-          color: var(--color-text); 
-          font-family: var(--font-body); 
-          font-size: 16px; 
-          line-height: 1.6; 
-          -webkit-font-smoothing: antialiased; 
-          transition: background-color 0.3s ease, color 0.3s ease;
-        }
-        
-        /* --- ГЛАВНЫЙ КОНТЕЙНЕР --- */
-        .app { 
-          width: 100%; 
-          max-width: 1600px; 
-          margin: 0 auto; 
-          padding: 0 40px 80px; 
-          display: flex; 
-          flex-direction: column; 
-          min-height: 100vh;
-          opacity: 1;
-          transition: opacity 0.8s ease-out;
-        }
-        .app.is-loading { opacity: 0; }
-        
-                /* --- ЭКРАН ЗАГРУЗКИ --- */
-        .loading-screen {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: #31563f; /* Принудительно зеленый фон */
-          z-index: 99999; /* Поверх всего */
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: opacity 0.6s ease-in-out;
-        }
-
-        .loading-text {
-          font-family: var(--font-display);
-          font-size: 3rem;
-          color: #ffffff; /* Принудительно белый текст */
-          margin: 0;
-          transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
-          opacity: 1; /* Всегда видим в начале */
-        }
-
-        /* Стадия 1: Текст уезжает влево и растворяется */
-        .loading-screen.stage-1 .loading-text {
-          transform: translateX(-200px);
-          opacity: 0;
-        }
-
-        /* Стадия 2: Фон экрана растворяется */
-        .loading-screen.stage-2 {
-          opacity: 0;
-          pointer-events: none; /* Пропускаем клики сквозь себя */
-        }
-        /* --- ВЕРХНЕЕ МЕНЮ (STICKY) --- */
-        .topbar { 
-          display: flex; 
-          align-items: center; 
-          background: var(--color-header-bg); 
-          color: var(--color-header-text); 
-          padding: 0 40px; 
-          height: 70px;
-          margin: 0 -40px 40px; 
-          position: sticky;
-          top: 0;
-          z-index: 100;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-          transition: background 0.3s;
-        }
-        
-        .menu-link {
-          color: var(--color-header-text);
-          text-decoration: none;
-          font-size: 1rem;
-          font-family: var(--font-body);
-          font-weight: 500;
-          cursor: pointer;
-          opacity: 0.8;
-          transition: opacity 0.2s;
-          margin-left: 24px;
-          white-space: nowrap;
-        }
-        .menu-link:hover { opacity: 1; }
-
-        .brand-title {
-          font-family: var(--font-display);
-          font-size: 1.4rem;
-          font-weight: 700;
-          margin: 0;
-          color: var(--color-header-text);
-          cursor: pointer;
-          margin: 0 40px;
-          flex: 1;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        /* --- ТУМБЛЕР ТЕМЫ В МЕНЮ --- */
-        .theme-toggle-wrap {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          width: 44px;
-          height: 44px;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.1);
-          transition: background 0.2s;
-        }
-        .theme-toggle-wrap:hover { background: rgba(255, 255, 255, 0.2); }
-        .theme-icon { width: 22px; height: 22px; fill: var(--color-header-text); }
-
-        /* --- ПАНЕЛЬ И ПОИСК --- */
-        .panel { padding: 24px; margin: 0 0 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; }
-        .page-title { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; color: var(--color-green); margin: 0 0 20px; }
-        .page-content p { font-size: 1.1rem; line-height: 1.7; color: var(--color-text); margin: 0 0 16px; max-width: 800px; }
-        
-        .search-area { margin-bottom: 40px; }
-        .search-line { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-        .search-input-inner { width: 100%; min-height: 52px; padding: 0 12px 0 20px; border: none; background: transparent; color: var(--color-text); font-size: 1rem; font-family: var(--font-body); outline: none; }
-        .search-input-inner::placeholder { color: var(--color-muted); }
-        .search-input-inner::-webkit-search-cancel-button { -webkit-appearance: none; }
-        .filters-button { padding: 0 22px; min-height: 56px; border: 1.5px solid var(--color-green); border-radius: 6px; background: transparent; color: var(--color-green); font-family: var(--font-body); font-weight: 500; font-size: 0.95rem; white-space: nowrap; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
-        .filters-button:hover, .filters-button.active { background: var(--color-green); color: #fff !important; }
-        
-        .filters-panel { margin-top: 16px; padding: 24px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-        .filter-section h3 { margin: 0 0 12px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--color-green); }
-        .filter-input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: 0.95rem; outline: none; }
-        .filter-input:focus { border-color: var(--color-green); }
-        .year-values { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
-        .year-slider-wrap { padding: 8px 4px; }
-        .rc-slider-rail { background: var(--color-border) !important; height: 4px; }
-        .rc-slider-track { background: var(--color-green) !important; height: 4px; }
-        .rc-slider-handle { width: 18px !important; height: 18px !important; margin-top: -7px !important; border: 2px solid var(--color-green) !important; background: #fff !important; opacity: 1 !important; }
-        .storage-selects { display: flex; gap: 10px; }
-        .storage-selects select { flex: 1; padding: 10px 14px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); outline: none; }
-        .filter-actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--color-border); }
-        
-        /* --- КНОПКИ --- */
-        button { border: 0; border-radius: 6px; padding: 10px 18px; background: var(--color-green); color: #fff; font-weight: 500; font-size: 0.95rem; transition: background 0.15s, color 0.15s; }
-        button:hover { background: var(--color-green-dark); color: #fff !important; }
-        button.secondary { color: var(--color-green); background: transparent; border: 1px solid var(--color-green); }
-        button.secondary:hover { background: var(--color-green); color: #fff !important; }
-
-        /* --- СЕТКА КНИГ (2 КОЛОНКИ) --- */
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-        
-        .book-card { 
-          padding: 24px; 
-          background: var(--color-surface); 
-          border: 1px solid var(--color-border); 
-          border-radius: 6px; 
-          display: grid; 
-          grid-template-columns: 120px 1fr; 
-          gap: 16px 24px; 
-          align-items: start; 
-          box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+      <main className={`app ${isAppLoading ? "is-loading" : ""}`}>
+        <style>{`
+          @font-face {
+            font-family: "Wremena";
+            src: url("${import.meta.env.BASE_URL}fonts/Wremena Bold.otf") format("opentype");
+            font-weight: 700; font-style: normal; font-display: swap;
+          }
+          @font-face {
+            font-family: "Moniqa";
+            src: url("${import.meta.env.BASE_URL}fonts/Moniqa-SemBdCondHeading.otf") format("opentype");
+            font-weight: 600; font-style: normal; font-display: swap;
+          }
+          :root, [data-theme="light"] {
+            --color-green: #31563f; --color-green-dark: #254531; --color-green-light: #f0f3ef;
+            --color-bg: #f6f5f1; --color-surface: #ffffff; --color-text: #252b25;
+            --color-muted: #62675f; --color-border: #e6e3da; --color-danger: #9d3535;
+            --color-warning: #8a5b00; --color-error: #a12f2f;
+            --color-header-bg: #31563f;
+            --color-header-text: #ffffff;
+            --font-display: "Wremena", Georgia, "Times New Roman", serif;
+            --font-body: "Cochin", Georgia, system-ui, -apple-system, serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+          }
+          [data-theme="dark"] {
+            --color-green: #4a7a5e; --color-green-dark: #31563f; --color-green-light: #2a3a30;
+            --color-bg: #1e1e1e; --color-surface: #2a2826; --color-text: #edece8;
+            --color-muted: #a8a5a0; --color-border: #3a3836; --color-danger: #d35f5f;
+            --color-warning: #e0a04a; --color-error: #e78080;
+            --color-header-bg: #1a2b20;
+            --color-header-text: #edece8;
+          }
+          * { box-sizing: border-box; }
+          body { 
+            margin: 0; 
+            background: var(--color-bg); 
+            color: var(--color-text); 
+            font-family: var(--font-body); 
+            font-size: 16px; 
+            line-height: 1.6; 
+            -webkit-font-smoothing: antialiased; 
+            transition: background-color 0.3s ease, color 0.3s ease;
+          }
           
-          opacity: 0;
-          transform: translateY(30px);
-          transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-        }
-        .book-card.visible { opacity: 1; transform: translateY(0); }
-        .book-card:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); transform: translateY(-2px); }
+          /* --- ГЛАВНЫЙ КОНТЕЙНЕР --- */
+          .app { 
+            width: 100%; 
+            max-width: 1600px; 
+            margin: 0 auto; 
+            padding: 0 40px 80px; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh;
+            opacity: 1;
+            transition: opacity 0.8s ease-out;
+          }
+          .app.is-loading { opacity: 0; }
+          
+          /* --- ВЕРХНЕЕ МЕНЮ (STICKY) --- */
+          .topbar { 
+            display: flex; 
+            align-items: center; 
+            background: var(--color-header-bg); 
+            color: var(--color-header-text); 
+            padding: 0 40px; 
+            height: 70px;
+            margin: 0 -40px 40px; 
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: background 0.3s;
+          }
+          
+          .menu-link {
+            color: var(--color-header-text);
+            text-decoration: none;
+            font-size: 1rem;
+            font-family: var(--font-body);
+            font-weight: 500;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+            margin-left: 24px;
+            white-space: nowrap;
+          }
+          .menu-link:hover { opacity: 1; }
 
-        /* Мета-данные (категория/жанр) на карточке */
-        .book-meta {
-          grid-column: 1 / -1;
-          text-align: left;
-          font-size: 0.9rem;
-          color: var(--color-green);
-          font-weight: 600;
-          margin-bottom: 4px;
-        }
-        .book-divider { color: var(--color-border); margin: 0 4px; }
-        .book-gen { font-weight: 400; }
+          .brand-title {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--color-header-text);
+            cursor: pointer;
+            margin: 0 40px;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
 
-        .cover-wrap { grid-column: 1; grid-row: 2; width: 120px; aspect-ratio: 3 / 4; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
-        .cover-image { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .cover-placeholder { font-size: 0.8rem; text-align: center; padding: 8px; line-height: 1.4; }
-        
-        .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 10px; }
-        .book-info > h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.25; color: var(--color-green); }
-        .title-btn { cursor: pointer; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; color: inherit !important; font: inherit !important; text-align: left; }
-        .title-btn:hover { background: transparent !important; color: var(--color-green-dark) !important; }
-        .book-info p { margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--color-text); }
-        .book-info p strong { display: block; font-weight: 600; color: var(--color-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
-                .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 10px; }
-        
-        /* Новый класс для 2 колонок */
-        .book-meta-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr; /* 2 равные колонки */
-          gap: 10px 16px; /* Отступы между строками и колонками */
-          width: 100%;
-        }
-        .book-meta-grid p {
-          margin: 0;
-        }
-        .card-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); width: 100%; }
-        .card-actions button, .card-actions a { padding: 6px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; border-radius: 4px; }
-        .card-actions a { color: var(--color-green); border: 1px solid var(--color-green); text-decoration: none; transition: background 0.15s; }
-        .card-actions a:hover { background: var(--color-green); color: #fff !important; }
+          /* --- ТУМБЛЕР ТЕМЫ В МЕНЮ --- */
+          .theme-toggle-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: background 0.2s;
+          }
+          .theme-toggle-wrap:hover { background: rgba(255, 255, 255, 0.2); }
+          .theme-icon { width: 22px; height: 22px; fill: var(--color-header-text); }
 
-        .load-more-container { display: flex; justify-content: center; margin-top: 40px; margin-bottom: 16px; }
-        .load-more-container button { padding: 12px 32px; font-size: 1rem; min-width: 200px; }
+          /* --- ПАНЕЛЬ И ПОИСК --- */
+          .panel { padding: 24px; margin: 0 0 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; }
+          .page-title { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; color: var(--color-green); margin: 0 0 20px; }
+          .page-content p { font-size: 1.1rem; line-height: 1.7; color: var(--color-text); margin: 0 0 16px; max-width: 800px; }
+          
+          .search-area { margin-bottom: 40px; }
+          .search-line { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+          .search-input-inner { width: 100%; min-height: 52px; padding: 0 12px 0 20px; border: none; background: transparent; color: var(--color-text); font-size: 1rem; font-family: var(--font-body); outline: none; }
+          .search-input-inner::placeholder { color: var(--color-muted); }
+          .search-input-inner::-webkit-search-cancel-button { -webkit-appearance: none; }
+          .filters-button { padding: 0 22px; min-height: 56px; border: 1.5px solid var(--color-green); border-radius: 6px; background: transparent; color: var(--color-green); font-family: var(--font-body); font-weight: 500; font-size: 0.95rem; white-space: nowrap; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
+          .filters-button:hover, .filters-button.active { background: var(--color-green); color: #fff !important; }
+          
+          .filters-panel { margin-top: 16px; padding: 24px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+          .filter-section h3 { margin: 0 0 12px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--color-green); }
+          .filter-input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: 0.95rem; outline: none; }
+          .filter-input:focus { border-color: var(--color-green); }
+          .year-values { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+          .year-slider-wrap { padding: 8px 4px; }
+          .rc-slider-rail { background: var(--color-border) !important; height: 4px; }
+          .rc-slider-track { background: var(--color-green) !important; height: 4px; }
+          .rc-slider-handle { width: 18px !important; height: 18px !important; margin-top: -7px !important; border: 2px solid var(--color-green) !important; background: #fff !important; opacity: 1 !important; }
+          .storage-selects { display: flex; gap: 10px; }
+          .storage-selects select { flex: 1; padding: 10px 14px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); outline: none; }
+          .filter-actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--color-border); }
+          
+          /* --- КНОПКИ --- */
+          button { border: 0; border-radius: 6px; padding: 10px 18px; background: var(--color-green); color: #fff; font-weight: 500; font-size: 0.95rem; transition: background 0.15s, color 0.15s; }
+          button:hover { background: var(--color-green-dark); color: #fff !important; }
+          button.secondary { color: var(--color-green); background: transparent; border: 1px solid var(--color-green); }
+          button.secondary:hover { background: var(--color-green); color: #fff !important; }
 
-        /* --- МОДАЛЬНЫЕ ОКНА --- */
-        .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
-        .toc-backdrop { z-index: 110; }
-        .modal { width: min(720px, 100%); max-height: 90vh; overflow: auto; padding: 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); text-align: center; }
-        .toc-modal { width: min(640px, 100%); text-align: left; }
-        
-        /* Изменения для модального окна по запросу */
-        .modal-header { padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--color-border); text-align: center; }
-        .modal h2 { margin: 0; font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--color-green); }
-        
-        .modal-book-layout { display: grid; grid-template-columns: 160px 1fr; gap: 24px; margin-bottom: 20px; align-items: start; text-align: left; }
-        .modal-cover { width: 160px; aspect-ratio: 3 / 4; border-radius: 4px; overflow: hidden; border: 1px solid var(--color-border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
-        .modal-cover .cover-wrap { width: 100%; height: 100%; grid-column: auto; grid-row: auto; box-shadow: none; border: none; border-radius: 0; }
-        
-        .modal-book-main p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.55; color: var(--color-text); }
-        .modal-book-main p strong { font-weight: 700; color: var(--color-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
-        
-        .modal p { margin: 0 0 10px; font-size: 1rem; line-height: 1.6; color: var(--color-text); }
-        .modal p strong { font-weight: 700; color: var(--color-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
-        
-        .modal a { color: var(--color-green); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--color-green); }
-        
-        .toc-list { list-style: none; padding: 0; margin: 0; counter-reset: toc; text-align: left; }
-        .toc-list li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-border); font-size: 0.95rem; }
-        .toc-list li:last-child { border-bottom: none; }
-        .toc-list a, .toc-list .toc-title { flex: 1; min-width: 0; color: var(--color-text); text-decoration: none; }
-        .toc-list a { color: var(--color-green); }
-        .toc-list a:hover { text-decoration: underline; }
-        .toc-page { color: var(--color-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; font-size: 0.9rem; }
+          /* --- СЕТКА КНИГ (2 КОЛОНКИ) --- */
+          .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+          
+          .book-card { 
+            padding: 24px; 
+            background: var(--color-surface); 
+            border: 1px solid var(--color-border); 
+            border-radius: 6px; 
+            display: grid; 
+            grid-template-columns: 120px 1fr; 
+            gap: 16px 24px; 
+            align-items: start; 
+            box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+            
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+          }
+          .book-card.visible { opacity: 1; transform: translateY(0); }
+          .book-card:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); transform: translateY(-2px); }
 
-        /* --- ТУМБЛЕР ПОИСКА --- */
-        .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider-round { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
-        .slider-round:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
-        input:checked + .slider-round { background-color: var(--color-green); }
-        input:checked + .slider-round:before { transform: translateX(20px); }
-        input:disabled + .slider-round { opacity: 0.6; cursor: not-allowed; }
+          /* Мета-данные (категория/жанр) на карточке */
+          .book-meta {
+            grid-column: 1 / -1;
+            text-align: left;
+            font-size: 0.9rem;
+            color: var(--color-green);
+            font-weight: 600;
+            margin-bottom: 4px;
+          }
+          .book-divider { color: var(--color-border); margin: 0 4px; }
+          .book-gen { font-weight: 400; }
 
-        /* --- ПОДВАЛ --- */
-        .site-footer { margin-top: auto; padding-top: 60px; padding-bottom: 40px; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; align-items: center; gap: 24px; }
-        .footer-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px; }
-        .logo-placeholder { width: 140px; height: 70px; background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--color-muted); text-align: center; padding: 8px; }
-        .footer-copyright { margin: 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
+          .cover-wrap { grid-column: 1; grid-row: 2; width: 120px; aspect-ratio: 3 / 4; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+          .cover-image { width: 100%; height: 100%; object-fit: cover; display: block; }
+          .cover-placeholder { font-size: 0.8rem; text-align: center; padding: 8px; line-height: 1.4; }
+          
+          .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 10px; }
+          
+          /* Сетка для метаданных в 2 колонки */
+          .book-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 16px;
+            width: 100%;
+          }
+          .book-meta-grid p { margin: 0; }
 
-        /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
-        @media (max-width: 900px) {
-          .grid { grid-template-columns: 1fr; }
-          .topbar { flex-wrap: wrap; height: auto; padding: 16px 20px; gap: 12px; }
-          .brand-title { margin: 0; flex: 1 1 100%; order: 2; font-size: 1.2rem; text-align: center; }
-          .theme-toggle-wrap { order: 1; }
-          .menu-link { margin-left: 0; margin-right: 16px; font-size: 0.9rem; order: 3; }
-        }
-        @media (max-width: 700px) {
-          .app { padding: 0 16px 60px; }
-          .topbar { margin: 0 -16px 24px; padding: 12px 16px; }
-          .book-card { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
-          .cover-wrap { grid-column: 1; grid-row: auto; justify-self: center; width: 140px; }
-          .book-info { grid-column: 1; grid-row: auto; width: 100%; }
-          .search-line { flex-direction: column; align-items: stretch; }
-          .filters-button { width: 100%; }
-          .filters-panel { padding: 20px; grid-template-columns: 1fr; }
-          .modal { padding: 24px; }
-          .modal-book-layout { grid-template-columns: 1fr; gap: 16px; }
-          .modal-cover { width: 140px; justify-self: center; }
-        }
-      `}</style>
+          .book-info > h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.25; color: var(--color-green); }
+          .title-btn { cursor: pointer; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; color: inherit !important; font: inherit !important; text-align: left; }
+          .title-btn:hover { background: transparent !important; color: var(--color-green-dark) !important; }
+          .book-info p { margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--color-text); }
+          .book-info p strong { display: block; font-weight: 600; color: var(--color-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+          
+          .card-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); width: 100%; }
+          .card-actions button, .card-actions a { padding: 6px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; border-radius: 4px; }
+          .card-actions a { color: var(--color-green); border: 1px solid var(--color-green); text-decoration: none; transition: background 0.15s; }
+          .card-actions a:hover { background: var(--color-green); color: #fff !important; }
 
-      {/* --- ВЕРХНЕЕ МЕНЮ --- */}
-      <header className="topbar">
-        <div className="theme-toggle-wrap" onClick={toggleTheme} title="Переключить тему">
-          {theme === "light" ? (
-            <svg className="theme-icon" viewBox="0 0 24 24">
-              <path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93zM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121zm2.121-14.85l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM23 11v2h-3v-2h3zM4 11v2H1v-2h3z"/>
-            </svg>
-          ) : (
-            <svg className="theme-icon" viewBox="0 0 24 24">
-              <path d="M10 7a7 7 0 0 0 12 4.9v.1c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2h.1A6.979 6.979 0 0 0 10 7zm-6 5a8 8 0 0 0 15.062 3.762A9 9 0 0 1 8.238 4.938 7.999 7.999 0 0 0 4 12z"/>
-            </svg>
+          .load-more-container { display: flex; justify-content: center; margin-top: 40px; margin-bottom: 16px; }
+          .load-more-container button { padding: 12px 32px; font-size: 1rem; min-width: 200px; }
+
+          /* --- МОДАЛЬНЫЕ ОКНА --- */
+          .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
+          .toc-backdrop { z-index: 110; }
+          .modal { width: min(720px, 100%); max-height: 90vh; overflow: auto; padding: 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); text-align: center; }
+          .toc-modal { width: min(640px, 100%); text-align: left; }
+          
+          .modal-header { padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--color-border); text-align: center; }
+          .modal h2 { margin: 0; font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--color-green); }
+          
+          .modal-book-layout { display: grid; grid-template-columns: 160px 1fr; gap: 24px; margin-bottom: 20px; align-items: start; text-align: left; }
+          .modal-cover { width: 160px; aspect-ratio: 3 / 4; border-radius: 4px; overflow: hidden; border: 1px solid var(--color-border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+          .modal-cover .cover-wrap { width: 100%; height: 100%; grid-column: auto; grid-row: auto; box-shadow: none; border: none; border-radius: 0; }
+          
+          .modal-book-main p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.55; color: var(--color-text); }
+          .modal-book-main p strong { font-weight: 700; color: var(--color-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
+          
+          .modal p { margin: 0 0 10px; font-size: 1rem; line-height: 1.6; color: var(--color-text); }
+          .modal p strong { font-weight: 700; color: var(--color-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
+          
+          .modal a { color: var(--color-green); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--color-green); }
+          
+          .toc-list { list-style: none; padding: 0; margin: 0; counter-reset: toc; text-align: left; }
+          .toc-list li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-border); font-size: 0.95rem; }
+          .toc-list li:last-child { border-bottom: none; }
+          .toc-list a, .toc-list .toc-title { flex: 1; min-width: 0; color: var(--color-text); text-decoration: none; }
+          .toc-list a { color: var(--color-green); }
+          .toc-list a:hover { text-decoration: underline; }
+          .toc-page { color: var(--color-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; font-size: 0.9rem; }
+
+          /* --- ТУМБЛЕР ПОИСКА --- */
+          .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+          .switch input { opacity: 0; width: 0; height: 0; }
+          .slider-round { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+          .slider-round:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+          input:checked + .slider-round { background-color: var(--color-green); }
+          input:checked + .slider-round:before { transform: translateX(20px); }
+          input:disabled + .slider-round { opacity: 0.6; cursor: not-allowed; }
+
+          /* --- ПОДВАЛ --- */
+          .site-footer { margin-top: auto; padding-top: 60px; padding-bottom: 40px; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; align-items: center; gap: 24px; }
+          .footer-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px; }
+          .logo-placeholder { width: 140px; height: 70px; background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--color-muted); text-align: center; padding: 8px; }
+          .footer-copyright { margin: 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
+
+          /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
+          @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+            .topbar { flex-wrap: wrap; height: auto; padding: 16px 20px; gap: 12px; }
+            .brand-title { margin: 0; flex: 1 1 100%; order: 2; font-size: 1.2rem; text-align: center; }
+            .theme-toggle-wrap { order: 1; }
+            .menu-link { margin-left: 0; margin-right: 16px; font-size: 0.9rem; order: 3; }
+          }
+          @media (max-width: 700px) {
+            .app { padding: 0 16px 60px; }
+            .topbar { margin: 0 -16px 24px; padding: 12px 16px; }
+            .book-card { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
+            .cover-wrap { grid-column: 1; grid-row: auto; justify-self: center; width: 140px; }
+            .book-info { grid-column: 1; grid-row: auto; width: 100%; }
+            .search-line { flex-direction: column; align-items: stretch; }
+            .filters-button { width: 100%; }
+            .filters-panel { padding: 20px; grid-template-columns: 1fr; }
+            .modal { padding: 24px; }
+            .modal-book-layout { grid-template-columns: 1fr; gap: 16px; }
+            .modal-cover { width: 140px; justify-self: center; }
+          }
+        `}</style>
+
+        <header className="topbar">
+          <div className="theme-toggle-wrap" onClick={toggleTheme} title="Переключить тему">
+            {theme === "light" ? (
+              <svg className="theme-icon" viewBox="0 0 24 24">
+                <path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93zM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121zm2.121-14.85l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM23 11v2h-3v-2h3zM4 11v2H1v-2h3z"/>
+              </svg>
+            ) : (
+              <svg className="theme-icon" viewBox="0 0 24 24">
+                <path d="M10 7a7 7 0 0 0 12 4.9v.1c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2h.1A6.979 6.979 0 0 0 10 7zm-6 5a8 8 0 0 0 15.062 3.762A9 9 0 0 1 8.238 4.938 7.999 7.999 0 0 0 4 12z"/>
+              </svg>
+            )}
+          </div>
+
+          <h1 className="brand-title" onClick={() => { setCurrentPage("catalog"); window.scrollTo(0,0); }}>
+            Электронная библиотека Павла Бажова
+          </h1>
+
+          <span className="menu-link" onClick={() => { setCurrentPage("catalog-download"); window.scrollTo(0,0); }}>Каталог</span>
+          <span className="menu-link" onClick={() => { setCurrentPage("about"); window.scrollTo(0,0); }}>О проекте</span>
+        </header>
+
+        <div style={{ flex: 1 }}>
+          {currentPage === "about" && (
+            <section className="panel">
+              <h1 className="page-title">О проекте</h1>
+              <div className="page-content">
+                <p>Здесь будет текст, описывающий работу сайта, историю коллекции и цели проекта.</p>
+                <p className="muted">(Текст будет добавлен позже)</p>
+              </div>
+            </section>
+          )}
+
+          {currentPage === "catalog-download" && (
+            <section className="panel">
+              <h1 className="page-title">Скачать каталог</h1>
+              <div className="page-content">
+                <p>Количество книг в базе: <strong>{books.length}</strong></p>
+                <p>Последнее обновление: <strong>{formattedDate}</strong></p>
+                <div style={{ marginTop: 32 }}>
+                  <button className="btn-primary" style={{ fontSize: "1.1rem", padding: "14px 28px" }} onClick={handleDownloadCsv}>
+                    Загрузить каталог в формате CSV
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {currentPage === "catalog" && (
+            <>
+              <section className="search-area" aria-label="Поиск и фильтры">
+                <div className="search-line">
+                  <div style={{ 
+                    display: "flex", alignItems: "center", flex: "1 1 320px", 
+                    background: "var(--color-surface)", border: "1.5px solid var(--color-border)", 
+                    borderRadius: "6px", paddingRight: "12px", transition: "border-color 0.15s, box-shadow 0.15s"
+                  }}
+                  onFocus={(e) => {
+                    e.currentTarget.style.borderColor = "var(--color-green)";
+                    e.currentTarget.style.boxShadow = "0 0 0 3px rgb(49 86 63 / 20%)";
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.style.borderColor = "var(--color-border)";
+                    e.currentTarget.style.boxShadow = "none";
+                  }}
+                  >
+                    <input
+                      className="search-input-inner"
+                      type="search"
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder={fullTextEnabled ? "Поиск по тексту..." : "Поиск по каталогу..."}
+                      aria-label="Поиск по каталогу"
+                    />
+                    
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                      <label className="switch" style={{ margin: 0 }}>
+                        <input 
+                          type="checkbox" 
+                          checked={fullTextEnabled} 
+                          onChange={handleToggleFullText} 
+                          disabled={indexLoading}
+                        />
+                        <span className="slider-round"></span>
+                      </label>
+                      <span style={{ fontSize: "0.85rem", color: "var(--color-muted)", whiteSpace: "nowrap", userSelect: "none" }}>
+                        {indexLoading ? `${indexProgress}%` : "Текст"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={`filters-button ${activeFilterCount > 0 ? "active" : ""}`}
+                    onClick={() => setFiltersOpen((open) => !open)}
+                  >
+                    Фильтры
+                    {activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+                    <span aria-hidden="true" style={{ marginLeft: 6 }}>{filtersOpen ? "▲" : "▼"}</span>
+                  </button>
+                </div>
+
+                {filtersOpen && (
+                  <div className="filters-panel">
+                    <div className="filter-section" style={{ gridColumn: "1 / -1" }}>
+                      <h3>Рубрикатор</h3>
+                      <RubricatorSelector
+                        selectedCategories={selectedCategories}
+                        selectedGenres={selectedGenres}
+                        onChange={(cats, gens) => {
+                          setSelectedCategories(cats);
+                          setSelectedGenres(gens);
+                        }}
+                      />
+                    </div>
+
+                    {yearBounds && (
+                      <div className="filter-section">
+                        <h3>Год издания</h3>
+                        <div className="year-values">
+                          <span>От: {yearRange?.[0] ?? yearBounds.min}</span>
+                          <span>До: {yearRange?.[1] ?? yearBounds.max}</span>
+                        </div>
+                        <div className="year-slider-wrap">
+                          <Slider
+                            range
+                            min={yearBounds.min}
+                            max={yearBounds.max}
+                            value={yearRange ?? [yearBounds.min, yearBounds.max]}
+                            onChange={(value) => {
+                              if (Array.isArray(value) && value.length === 2)
+                                setYearRange([value[0], value[1]]);
+                            }}
+                            allowCross={false}
+                          />
+                        </div>
+                        <small className="muted">Доступный диапазон: {yearBounds.min}–{yearBounds.max}</small>
+                      </div>
+                    )}
+
+                    <div className="filter-section">
+                      <h3>Автор</h3>
+                      <input
+                        type="text"
+                        className="filter-input"
+                        placeholder="Фамилия или инициалы..."
+                        value={filterAuthor}
+                        onChange={(e) => setFilterAuthor(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="filter-section">
+                      <h3>Издательство</h3>
+                      <input
+                        type="text"
+                        className="filter-input"
+                        placeholder="Название издательства..."
+                        value={filterPublisher}
+                        onChange={(e) => setFilterPublisher(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="filter-section">
+                      <h3>Место хранения</h3>
+                      <div className="storage-selects">
+                        <select
+                          value={filterRack}
+                          onChange={(e) => { setFilterRack(e.target.value); setFilterShelf(""); }}
+                        >
+                          <option value="">Все шкафы</option>
+                          {Object.keys(RACK_NAMES).map(rackId => (
+                            <option key={rackId} value={rackId}>{RACK_NAMES[rackId]}</option>
+                          ))}
+                        </select>
+                        <select
+                          value={filterShelf}
+                          onChange={(e) => setFilterShelf(e.target.value)}
+                          disabled={!filterRack}
+                        >
+                          <option value="">Все полки</option>
+                          {filterRack && [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
+                            <option key={n} value={String(n)}>Полка {n}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="filter-actions">
+                      <button type="button" className="secondary" onClick={() => {
+                        setSelectedCategories([]);
+                        setSelectedGenres([]);
+                        setYearRange(null);
+                        setFilterAuthor("");
+                        setFilterPublisher("");
+                        setFilterRack("");
+                        setFilterShelf("");
+                      }}>
+                        Сбросить фильтры
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <p className="muted" style={{ marginBottom: 20 }}>Найдено книг: {visibleBooks.length}</p>
+
+              {visibleBooks.length === 0 ? (
+                <section className="panel">По вашему запросу ничего не найдено.</section>
+              ) : (
+                <>
+                  <section className="grid">
+                    {visibleBooks.slice(0, visibleCount).map((book: Book) => (
+                      <AnimatedBookCard 
+                        key={book.id} 
+                        book={book} 
+                        onOpen={() => setSelectedBook(book)}
+                        onToc={() => setTocBook(book)}
+                        onDownload={(e) => handleDownloadPdf(book, e)}
+                      />
+                    ))}
+                  </section>
+
+                  {visibleCount < visibleBooks.length && (
+                    <div className="load-more-container">
+                      <button type="button" className="secondary" onClick={() => setVisibleCount((prev) => prev + 20)}>
+                        Показать еще
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </>
           )}
         </div>
 
-        <h1 className="brand-title" onClick={() => { setCurrentPage("catalog"); window.scrollTo(0,0); }}>
-          Электронная библиотека Павла Бажова
-        </h1>
+        <footer className="site-footer">
+          <div className="footer-logos">
+            <div className="logo-placeholder">Логотип музея</div>
+            <div className="logo-placeholder">Логотип университета</div>
+            <div className="logo-placeholder">Логотип партнёра</div>
+          </div>
+          <p className="footer-copyright">© Дом-музей П. П. Бажова, 2026</p>
+        </footer>
 
-        <span className="menu-link" onClick={() => { setCurrentPage("catalog-download"); window.scrollTo(0,0); }}>Каталог</span>
-        <span className="menu-link" onClick={() => { setCurrentPage("about"); window.scrollTo(0,0); }}>О проекте</span>
-      </header>
-
-      <div style={{ flex: 1 }}>
-        {currentPage === "about" && (
-          <section className="panel">
-            <h1 className="page-title">О проекте</h1>
-            <div className="page-content">
-              <p>На этом сайте располагается оцифрованная личная библиотека Павла Петровича Бажова. На сайте реализован фильтрованный поиск, поиск по тексту книги. </p>
-              <p className="muted">Все файлы можно скачать. Файлы книг обладают текстовым слоем, созданным автоматически (могут быть ошибки распознавания).</p>
-            </div>
-          </section>
-        )}
-
-        {currentPage === "catalog-download" && (
-          <section className="panel">
-            <h1 className="page-title">Скачать каталог</h1>
-            <div className="page-content">
-              <p>Количество книг в базе: <strong>{books.length}</strong></p>
-              <p>Последнее обновление: <strong>{formattedDate}</strong></p>
-              <div style={{ marginTop: 32 }}>
-                <button className="btn-primary" style={{ fontSize: "1.1rem", padding: "14px 28px" }} onClick={handleDownloadCsv}>
-                  Загрузить каталог в формате CSV
-                </button>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {currentPage === "catalog" && (
-          <>
-            <section className="search-area" aria-label="Поиск и фильтры">
-              <div className="search-line">
-                <div style={{ 
-                  display: "flex", alignItems: "center", flex: "1 1 320px", 
-                  background: "var(--color-surface)", border: "1.5px solid var(--color-border)", 
-                  borderRadius: "6px", paddingRight: "12px", transition: "border-color 0.15s, box-shadow 0.15s"
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = "var(--color-green)";
-                  e.currentTarget.style.boxShadow = "0 0 0 3px rgb(49 86 63 / 20%)";
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = "var(--color-border)";
-                  e.currentTarget.style.boxShadow = "none";
-                }}
-                >
-                  <input
-                    className="search-input-inner"
-                    type="search"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={fullTextEnabled ? "Поиск по тексту..." : "Поиск по каталогу..."}
-                    aria-label="Поиск по каталогу"
-                  />
-                  
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
-                    <label className="switch" style={{ margin: 0 }}>
-                      <input 
-                        type="checkbox" 
-                        checked={fullTextEnabled} 
-                        onChange={handleToggleFullText} 
-                        disabled={indexLoading}
-                      />
-                      <span className="slider-round"></span>
-                    </label>
-                    <span style={{ fontSize: "0.85rem", color: "var(--color-muted)", whiteSpace: "nowrap", userSelect: "none" }}>
-                      {indexLoading ? `${indexProgress}%` : "Текст"}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  className={`filters-button ${activeFilterCount > 0 ? "active" : ""}`}
-                  onClick={() => setFiltersOpen((open) => !open)}
-                >
-                  Фильтры
-                  {activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-                  <span aria-hidden="true" style={{ marginLeft: 6 }}>{filtersOpen ? "▲" : "▼"}</span>
-                </button>
+        {selectedBook && (
+          <div className="modal-backdrop" role="presentation" onClick={() => setSelectedBook(null)}>
+            <section
+              className="modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Карточка книги"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="modal-header">
+                <h2>{selectedBook.title}</h2>
               </div>
 
-              {filtersOpen && (
-                <div className="filters-panel">
-                  <div className="filter-section" style={{ gridColumn: "1 / -1" }}>
-                    <h3>Рубрикатор</h3>
-                    <RubricatorSelector
-                      selectedCategories={selectedCategories}
-                      selectedGenres={selectedGenres}
-                      onChange={(cats, gens) => {
-                        setSelectedCategories(cats);
-                        setSelectedGenres(gens);
-                      }}
-                    />
-                  </div>
-
-                  {yearBounds && (
-                    <div className="filter-section">
-                      <h3>Год издания</h3>
-                      <div className="year-values">
-                        <span>От: {yearRange?.[0] ?? yearBounds.min}</span>
-                        <span>До: {yearRange?.[1] ?? yearBounds.max}</span>
-                      </div>
-                      <div className="year-slider-wrap">
-                        <Slider
-                          range
-                          min={yearBounds.min}
-                          max={yearBounds.max}
-                          value={yearRange ?? [yearBounds.min, yearBounds.max]}
-                          onChange={(value) => {
-                            if (Array.isArray(value) && value.length === 2)
-                              setYearRange([value[0], value[1]]);
-                          }}
-                          allowCross={false}
-                        />
-                      </div>
-                      <small className="muted">Доступный диапазон: {yearBounds.min}–{yearBounds.max}</small>
-                    </div>
-                  )}
-
-                  <div className="filter-section">
-                    <h3>Автор</h3>
-                    <input
-                      type="text"
-                      className="filter-input"
-                      placeholder="Фамилия или инициалы..."
-                      value={filterAuthor}
-                      onChange={(e) => setFilterAuthor(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="filter-section">
-                    <h3>Издательство</h3>
-                    <input
-                      type="text"
-                      className="filter-input"
-                      placeholder="Название издательства..."
-                      value={filterPublisher}
-                      onChange={(e) => setFilterPublisher(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="filter-section">
-                    <h3>Место хранения</h3>
-                    <div className="storage-selects">
-                      <select
-                        value={filterRack}
-                        onChange={(e) => { setFilterRack(e.target.value); setFilterShelf(""); }}
-                      >
-                        <option value="">Все шкафы</option>
-                        {Object.keys(RACK_NAMES).map(rackId => (
-                          <option key={rackId} value={rackId}>{RACK_NAMES[rackId]}</option>
-                        ))}
-                      </select>
-                      <select
-                        value={filterShelf}
-                        onChange={(e) => setFilterShelf(e.target.value)}
-                        disabled={!filterRack}
-                      >
-                        <option value="">Все полки</option>
-                        {filterRack && [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
-                          <option key={n} value={String(n)}>Полка {n}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="filter-actions">
-                    <button type="button" className="secondary" onClick={() => {
-                      setSelectedCategories([]);
-                      setSelectedGenres([]);
-                      setYearRange(null);
-                      setFilterAuthor("");
-                      setFilterPublisher("");
-                      setFilterRack("");
-                      setFilterShelf("");
-                    }}>
-                      Сбросить фильтры
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            <p className="muted" style={{ marginBottom: 20 }}>Найдено книг: {visibleBooks.length}</p>
-
-            {visibleBooks.length === 0 ? (
-              <section className="panel">По вашему запросу ничего не найдено.</section>
-            ) : (
-              <>
-                <section className="grid">
-                  {visibleBooks.slice(0, visibleCount).map((book: Book) => (
-                    <AnimatedBookCard 
-                      key={book.id} 
-                      book={book} 
-                      onOpen={() => setSelectedBook(book)}
-                      onToc={() => setTocBook(book)}
-                      onDownload={(e) => handleDownloadPdf(book, e)}
-                    />
-                  ))}
-                </section>
-
-                {visibleCount < visibleBooks.length && (
-                  <div className="load-more-container">
-                    <button type="button" className="secondary" onClick={() => setVisibleCount((prev) => prev + 20)}>
-                      Показать еще
-                    </button>
+              <div className="modal-book-layout">
+                {getPdfUrl(selectedBook) && (
+                  <div className="modal-cover">
+                    <PdfCover src={getPdfUrl(selectedBook)} coverUrl={selectedBook.coverUrl} alt={`Обложка книги «${selectedBook.title}»`} />
                   </div>
                 )}
-              </>
-            )}
-          </>
-        )}
-      </div>
-
-      <footer className="site-footer">
-        <div className="footer-logos">
-          <div className="logo-placeholder">Логотип музея</div>
-          <div className="logo-placeholder">Логотип университета</div>
-          <div className="logo-placeholder">Логотип партнёра</div>
-        </div>
-        <p className="footer-copyright">© Дом-музей П. П. Бажова, 2026</p>
-      </footer>
-
-      {selectedBook && (
-        <div className="modal-backdrop" role="presentation" onClick={() => setSelectedBook(null)}>
-          <section
-            className="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Карточка книги"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-header">
-              <h2>{selectedBook.title}</h2>
-            </div>
-
-            <div className="modal-book-layout">
-              {getPdfUrl(selectedBook) && (
-                <div className="modal-cover">
-                  <PdfCover src={getPdfUrl(selectedBook)} coverUrl={selectedBook.coverUrl} alt={`Обложка книги «${selectedBook.title}»`} />
+                <div className="modal-book-main">
+                  <p><strong>Автор:</strong> {selectedBook.authors.join(", ") || "—"}</p>
+                  <p><strong>Год:</strong> {selectedBook.year ?? "—"}</p>
+                  <p><strong>Издательство:</strong> {selectedBook.publisher || "—"}</p>
+                  <p><strong>Категории:</strong> {(selectedBook.categories || []).join(", ") || "—"}</p>
+                  <p><strong>Жанры:</strong> {selectedBook.genres?.join(", ") || "—"}</p>
+                  <p><strong>Шкаф:</strong> {getRackName(selectedBook.rack)}</p>
+                  <p><strong>Полка:</strong> {selectedBook.shelf || "—"}</p>
+                  <p><strong>Инвентарный номер:</strong> {selectedBook.inventoryNumber || "—"}</p>
                 </div>
-              )}
-              <div className="modal-book-main">
-                <p><strong>Автор:</strong> {selectedBook.authors.join(", ") || "—"}</p>
-                <p><strong>Год:</strong> {selectedBook.year ?? "—"}</p>
-                <p><strong>Издательство:</strong> {selectedBook.publisher || "—"}</p>
-                <p><strong>Категории:</strong> {(selectedBook.categories || []).join(", ") || "—"}</p>
-                <p><strong>Жанры:</strong> {selectedBook.genres?.join(", ") || "—"}</p>
-                <p><strong>Шкаф:</strong> {getRackName(selectedBook.rack)}</p>
-                <p><strong>Полка:</strong> {selectedBook.shelf || "—"}</p>
-                <p><strong>Инвентарный номер:</strong> {selectedBook.inventoryNumber || "—"}</p>
               </div>
-            </div>
 
-            <p><strong>Аннотация:</strong> {selectedBook.annotation || "—"}</p>
-              
-            <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
-              {getPdfUrl(selectedBook) && (
-                <a href={getPdfUrl(selectedBook)} target="_blank" rel="noreferrer">Открыть PDF</a>
-              )}
-              {selectedBook.toc && selectedBook.toc.length > 0 && (
-                <button className="secondary" onClick={() => setTocBook(selectedBook)}>Оглавление</button>
-              )}
-            </div>
-          </section>
-        </div>
-      )}
+              <p><strong>Аннотация:</strong> {selectedBook.annotation || "—"}</p>
+                
+              <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
+                {getPdfUrl(selectedBook) && (
+                  <a href={getPdfUrl(selectedBook)} target="_blank" rel="noreferrer">Открыть PDF</a>
+                )}
+                {selectedBook.toc && selectedBook.toc.length > 0 && (
+                  <button className="secondary" onClick={() => setTocBook(selectedBook)}>Оглавление</button>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
 
-      {tocBook && <TocModal book={tocBook} onClose={() => setTocBook(null)} />}
-    </main>
+        {tocBook && <TocModal book={tocBook} onClose={() => setTocBook(null)} />}
+      </main>
+    </>
   );
 }
