@@ -20,7 +20,7 @@ export type Book = {
   ocrUrl?: string;
   coverUrl?: string;
   processing?: boolean;
-  toc?: TocEntry[]; // <--- ДОБАВЛЕНО
+  toc?: TocEntry[];
 };
 
 export const books: Book[] = [
@@ -39,6 +39,7 @@ export const books: Book[] = [
     "inventoryNumber": "B-0015",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0015.pdf",
     "published": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0015_cover.jpg",
     "ocrUrl": "",
     "processing": true,
     "toc": []
@@ -58,6 +59,7 @@ export const books: Book[] = [
     "inventoryNumber": "B-0014",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0014.pdf",
     "published": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0014_cover.jpg",
     "ocrUrl": "",
     "processing": true,
     "toc": []
@@ -77,6 +79,7 @@ export const books: Book[] = [
     "inventoryNumber": "B-0013",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0013.pdf",
     "published": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0013_cover.jpg",
     "ocrUrl": "",
     "processing": true,
     "toc": []
@@ -96,6 +99,7 @@ export const books: Book[] = [
     "inventoryNumber": "B-0012",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0012.pdf",
     "published": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0012_cover.jpg",
     "ocrUrl": "",
     "processing": true,
     "toc": []
@@ -115,6 +119,7 @@ export const books: Book[] = [
     "inventoryNumber": "B-0011",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0011.pdf",
     "published": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0011_cover.jpg",
     "ocrUrl": "",
     "processing": false,
     "toc": []
@@ -134,6 +139,7 @@ export const books: Book[] = [
     "inventoryNumber": "B-0010",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0010.pdf",
     "published": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0010_cover.jpg",
     "ocrUrl": "",
     "processing": true,
     "toc": []
