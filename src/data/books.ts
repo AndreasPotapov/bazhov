@@ -1,3 +1,5 @@
+export type TocEntry = { title: string; page: number };
+
 export type Book = {
   id: string;
   title: string;
