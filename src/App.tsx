@@ -464,11 +464,12 @@ function PdfRenderCover({ src, alt }: { src: string; alt: string }) {
 }
 
 // --- КАРТОЧКА С АНИМАЦИЕЙ СКРОЛЛА ---
-function AnimatedBookCard({ book, onOpen, onToc, onDownload }: {
+function AnimatedBookCard({ book, onOpen, onToc, onDownload, onTagClick }: {
   book: Book;
   onOpen: () => void;
   onToc: () => void;
   onDownload: (e: React.MouseEvent) => void;
+  onTagClick: (type: "cat" | "gen", value: string) => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -494,11 +495,23 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload }: {
   return (
     <article className={`book-card ${isVisible ? "visible" : ""}`} ref={ref}>
       <div className="book-meta">
-        <span className="book-cat">{(book.categories || []).join(", ") || "Без категории"}</span>
+        {(book.categories && book.categories.length > 0) ? (
+          book.categories.map((c, i, arr) => (
+            <span key={c} style={{ cursor: "pointer" }} onClick={(e) => { e.stopPropagation(); onTagClick("cat", c); }}>
+              {c}{i < arr.length - 1 ? ", " : ""}
+            </span>
+          ))
+        ) : (
+          <span>Без категории</span>
+        )}
         {book.genres && book.genres.length > 0 && (
           <>
             <span className="book-divider"> | </span>
-            <span className="book-gen">{(book.genres || []).join(", ")}</span>
+            {book.genres.map((g, i, arr) => (
+              <span key={g} style={{ cursor: "pointer" }} onClick={(e) => { e.stopPropagation(); onTagClick("gen", g); }}>
+                {g}{i < arr.length - 1 ? ", " : ""}
+              </span>
+            ))}
           </>
         )}
       </div>
@@ -765,6 +778,33 @@ export default function App() {
   const getRackName = (rack: string | undefined): string => {
     if (!rack) return "—";
     return RACK_NAMES[rack] || `Шкаф №${rack}`;
+  };
+
+  const handleTagClick = (type: "cat" | "gen", value: string) => {
+    if (type === "cat") {
+      if (selectedCategories.length === 1 && selectedCategories[0] === value && selectedGenres.length === 0) {
+        setSelectedCategories([]);
+      } else {
+        setSelectedCategories([value]);
+        setSelectedGenres([]);
+      }
+    } else {
+      if (selectedGenres.length === 1 && selectedGenres[0] === value && selectedCategories.length === 0) {
+        setSelectedGenres([]);
+      } else {
+        setSelectedGenres([value]);
+        setSelectedCategories([]);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleRandomBook = () => {
+    if (filterableBooks.length === 0) return;
+    const randomBook = filterableBooks[Math.floor(Math.random() * filterableBooks.length)];
+    setCurrentPage("catalog");
+    setSelectedBook(randomBook);
+    window.scrollTo(0, 0);
   };
 
   const handleDownloadPdf = async (book: Book, e: React.MouseEvent) => {
@@ -1126,19 +1166,55 @@ export default function App() {
           /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
           @media (max-width: 900px) {
             .grid { grid-template-columns: 1fr; }
-            .topbar { flex-wrap: wrap; height: auto; padding: 16px 20px; gap: 12px; }
-            .brand-title { margin: 0; flex: 1 1 100%; order: 2; font-size: 1.2rem; text-align: center; }
-            .theme-toggle-wrap { order: 1; }
-            .menu-link { margin-left: 0; margin-right: 16px; font-size: 0.9rem; order: 3; }
+            
+            .topbar { 
+              flex-wrap: wrap; 
+              height: auto; 
+              padding: 12px 16px; 
+              gap: 12px; 
+              justify-content: center;
+            }
+            .theme-toggle-wrap { order: 1; margin-right: auto; }
+            .brand-title { 
+              order: 2; 
+              flex: 1 1 100%; 
+              text-align: center; 
+              font-size: 1.2rem; 
+              margin: 8px 0;
+            }
+            .menu-links-wrap {
+              order: 3;
+              display: flex;
+              width: 100%;
+              justify-content: flex-start;
+              gap: 16px;
+            }
+            .menu-link { 
+              margin: 0; 
+              font-size: 0.9rem; 
+            }
           }
+
           @media (max-width: 700px) {
             .app { padding: 0 16px 60px; }
             .topbar { margin: 0 -16px 24px; padding: 12px 16px; }
+            
+            .search-line { 
+              flex-direction: column; 
+              align-items: stretch; 
+              gap: 12px;
+            }
+            .search-input-wrapper {
+              width: 100% !important;
+              flex: none !important;
+            }
+            .filters-button { width: 100%; }
+
             .book-card { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
             .cover-wrap { grid-column: 1; grid-row: auto; justify-self: center; width: 140px; }
             .book-info { grid-column: 1; grid-row: auto; width: 100%; }
-            .search-line { flex-direction: column; align-items: stretch; }
-            .filters-button { width: 100%; }
+            .book-meta-grid { grid-template-columns: 1fr; }
+            
             .filters-panel { padding: 20px; grid-template-columns: 1fr; }
             .modal { padding: 24px; }
             .modal-book-layout { grid-template-columns: 1fr; gap: 16px; }
@@ -1163,8 +1239,11 @@ export default function App() {
             Электронная библиотека Павла Бажова
           </h1>
 
-          <span className="menu-link" onClick={() => { setCurrentPage("catalog-download"); window.scrollTo(0,0); }}>Каталог</span>
-          <span className="menu-link" onClick={() => { setCurrentPage("about"); window.scrollTo(0,0); }}>О проекте</span>
+          <div className="menu-links-wrap">
+            <span className="menu-link" onClick={() => { setCurrentPage("catalog-download"); window.scrollTo(0,0); }}>Каталог</span>
+            <span className="menu-link" onClick={() => { setCurrentPage("about"); window.scrollTo(0,0); }}>О проекте</span>
+            <span className="menu-link" onClick={handleRandomBook}>Случайная</span>
+          </div>
         </header>
 
         <div style={{ flex: 1 }}>
@@ -1197,7 +1276,7 @@ export default function App() {
             <>
               <section className="search-area" aria-label="Поиск и фильтры">
                 <div className="search-line">
-                  <div style={{ 
+                  <div className="search-input-wrapper" style={{ 
                     display: "flex", alignItems: "center", flex: "1 1 320px", 
                     background: "var(--color-surface)", border: "1.5px solid var(--color-border)", 
                     borderRadius: "6px", paddingRight: "12px", transition: "border-color 0.15s, box-shadow 0.15s"
@@ -1363,6 +1442,7 @@ export default function App() {
                         onOpen={() => setSelectedBook(book)}
                         onToc={() => setTocBook(book)}
                         onDownload={(e) => handleDownloadPdf(book, e)}
+                        onTagClick={handleTagClick}
                       />
                     ))}
                   </section>
@@ -1398,8 +1478,9 @@ export default function App() {
               aria-label="Карточка книги"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="modal-header">
-                <h2>{selectedBook.title}</h2>
+              <div className="modal-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px" }}>
+                <h2 style={{ textAlign: "left" }}>{selectedBook.title}</h2>
+                <button className="secondary" onClick={() => setSelectedBook(null)}>Закрыть</button>
               </div>
 
               <div className="modal-book-layout">
@@ -1420,7 +1501,7 @@ export default function App() {
                 </div>
               </div>
 
-              <p><strong>Аннотация:</strong> {selectedBook.annotation || "—"}</p>
+              <p style={{ textAlign: "justify", marginTop: "16px" }}><strong>Аннотация:</strong> {selectedBook.annotation || "—"}</p>
                 
               <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
                 {getPdfUrl(selectedBook) && (
