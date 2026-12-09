@@ -505,18 +505,21 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload }: {
 
       {fileUrl && <PdfCover src={fileUrl} coverUrl={book.coverUrl} alt={`Обложка книги «${book.title}»`} />}
       
-      <div className="book-info">
+            <div className="book-info">
         <h2>
           <button className="title-btn" onClick={onOpen} type="button">
             {book.title}
           </button>
         </h2>
-        {book.authors.length > 0 && (<p><strong>Автор</strong>{book.authors.join(", ")}</p>)}
-        {book.year && (<p><strong>Год издания</strong>{book.year}</p>)}
-        {book.publisher && (<p><strong>Издательство</strong>{book.publisher}</p>)}
-        {(book.rack || book.shelf) && (
-          <p><strong>Место хранения</strong>{rackName}, полка № {book.shelf || "—"}</p>
-        )}
+        
+        <div className="book-meta-grid">
+          {book.authors.length > 0 && (<p><strong>Автор</strong>{book.authors.join(", ")}</p>)}
+          {book.year && (<p><strong>Год издания</strong>{book.year}</p>)}
+          {book.publisher && (<p><strong>Издательство</strong>{book.publisher}</p>)}
+          {(book.rack || book.shelf) && (
+            <p><strong>Место хранения</strong>{rackName}, полка № {book.shelf || "—"}</p>
+          )}
+        </div>
         <div className="card-actions">
           <button className="secondary" onClick={onOpen}>Подробнее</button>
           {hasToc && <button className="secondary" onClick={onToc}>Оглавление</button>}
@@ -1053,7 +1056,18 @@ export default function App() {
         .title-btn:hover { background: transparent !important; color: var(--color-green-dark) !important; }
         .book-info p { margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--color-text); }
         .book-info p strong { display: block; font-weight: 600; color: var(--color-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+                .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 10px; }
         
+        /* Новый класс для 2 колонок */
+        .book-meta-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr; /* 2 равные колонки */
+          gap: 10px 16px; /* Отступы между строками и колонками */
+          width: 100%;
+        }
+        .book-meta-grid p {
+          margin: 0;
+        }
         .card-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); width: 100%; }
         .card-actions button, .card-actions a { padding: 6px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; border-radius: 4px; }
         .card-actions a { color: var(--color-green); border: 1px solid var(--color-green); text-decoration: none; transition: background 0.15s; }
