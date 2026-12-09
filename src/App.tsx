@@ -900,26 +900,30 @@ export default function App() {
         .loading-screen {
           position: fixed;
           inset: 0;
-          background: var(--color-green);
+          background: #31563f; /* Жестко задаем зеленый цвет, чтобы он не менялся от темы */
           color: #ffffff;
           z-index: 9999;
           display: flex;
           align-items: center;
           justify-content: center;
-          animation: slideOut 0.8s cubic-bezier(0.77, 0, 0.175, 1) 1s forwards; 
+          animation: fadeOutScreen 0.5s ease-in-out 1s forwards; 
         }
         .loading-text {
           font-family: var(--font-display);
           font-size: 3rem;
           color: #ffffff;
           margin: 0;
-          animation: textSlideLeft 0.8s cubic-bezier(0.77, 0, 0.175, 1) 1s forwards;
+          animation: textSlideLeft 0.8s cubic-bezier(0.77, 0, 0.175, 1) 0.8s forwards;
         }
-        @keyframes slideOut {
-          to { opacity: 0; visibility: hidden; }
+        
+        @keyframes fadeOutScreen {
+          0% { opacity: 1; visibility: visible; pointer-events: all; }
+          100% { opacity: 0; visibility: hidden; pointer-events: none; }
         }
+        
         @keyframes textSlideLeft {
-          to { transform: translateX(-150px); opacity: 0; }
+          0% { transform: translateX(0); opacity: 1; }
+          100% { transform: translateX(-150px); opacity: 0; }
         }
 
         /* --- ВЕРХНЕЕ МЕНЮ (STICKY) --- */
