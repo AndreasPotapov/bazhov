@@ -496,23 +496,20 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload, onTagClick }: {
     <article className={`book-card ${isVisible ? "visible" : ""}`} ref={ref}>
       <div className="book-meta">
         {(book.categories && book.categories.length > 0) ? (
-          book.categories.map((c, i, arr) => (
-            <span key={c} style={{ cursor: "pointer" }} onClick={(e) => { e.stopPropagation(); onTagClick("cat", c); }}>
-              {c}{i < arr.length - 1 ? ", " : ""}
+          book.categories.map((c) => (
+            <span key={c} className="meta-tag" onClick={(e) => { e.stopPropagation(); onTagClick("cat", c); }}>
+              {c}
             </span>
           ))
         ) : (
-          <span>Без категории</span>
+          <span className="meta-tag">Без категории</span>
         )}
         {book.genres && book.genres.length > 0 && (
-          <>
-            <span className="book-divider"> | </span>
-            {book.genres.map((g, i, arr) => (
-              <span key={g} style={{ cursor: "pointer" }} onClick={(e) => { e.stopPropagation(); onTagClick("gen", g); }}>
-                {g}{i < arr.length - 1 ? ", " : ""}
-              </span>
-            ))}
-          </>
+          book.genres.map((g) => (
+            <span key={g} className="meta-tag" onClick={(e) => { e.stopPropagation(); onTagClick("gen", g); }}>
+              {g}
+            </span>
+          ))
         )}
       </div>
 
@@ -562,8 +559,9 @@ function TocModal({ book, onClose }: { book: Book; onClose: () => void }) {
         aria-label="Оглавление книги"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="modal-header">
-          <h2>Оглавление</h2>
+        <div className="modal-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px" }}>
+          <h2 style={{ textAlign: "left" }}>Оглавление</h2>
+          <button className="secondary" onClick={onClose}>Закрыть</button>
         </div>
         <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>
           {book.title}
@@ -1078,17 +1076,29 @@ export default function App() {
           .book-card.visible { opacity: 1; transform: translateY(0); }
           .book-card:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); transform: translateY(-2px); }
 
-          /* Мета-данные (категория/жанр) на карточке */
+          /* Мета-данные (теги категорий и жанров) на карточке */
           .book-meta {
             grid-column: 1 / -1;
-            text-align: left;
-            font-size: 0.9rem;
-            color: var(--color-green);
-            font-weight: 600;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
             margin-bottom: 4px;
           }
-          .book-divider { color: var(--color-border); margin: 0 4px; }
-          .book-gen { font-weight: 400; }
+          .meta-tag {
+            background: var(--color-bg);
+            color: var(--color-green);
+            border: 1px solid var(--color-border);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+          }
+          .meta-tag:hover {
+            background: var(--color-green);
+            color: #fff;
+          }
 
           .cover-wrap { grid-column: 1; grid-row: 2; width: 120px; aspect-ratio: 3 / 4; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
           .cover-image { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1174,20 +1184,27 @@ export default function App() {
               gap: 12px; 
               justify-content: center;
             }
-            .theme-toggle-wrap { order: 1; margin-right: auto; }
             .brand-title { 
-              order: 2; 
+              order: 1; 
               flex: 1 1 100%; 
               text-align: center; 
               font-size: 1.2rem; 
-              margin: 8px 0;
+              margin: 0;
+            }
+            .theme-toggle-wrap { 
+              order: 2; 
+              width: 36px;
+              height: 36px;
+            }
+            .theme-icon {
+              width: 18px;
+              height: 18px;
             }
             .menu-links-wrap {
               order: 3;
               display: flex;
-              width: 100%;
-              justify-content: flex-start;
               gap: 16px;
+              align-items: center;
             }
             .menu-link { 
               margin: 0; 
@@ -1495,13 +1512,14 @@ export default function App() {
                   <p><strong>Издательство:</strong> {selectedBook.publisher || "—"}</p>
                   <p><strong>Категории:</strong> {(selectedBook.categories || []).join(", ") || "—"}</p>
                   <p><strong>Жанры:</strong> {selectedBook.genres?.join(", ") || "—"}</p>
-                  <p><strong>Шкаф:</strong> {getRackName(selectedBook.rack)}</p>
-                  <p><strong>Полка:</strong> {selectedBook.shelf || "—"}</p>
+                  <p><strong>Место хранения:</strong> {getRackName(selectedBook.rack)}, полка № {selectedBook.shelf || "—"}</p>
                   <p><strong>Инвентарный номер:</strong> {selectedBook.inventoryNumber || "—"}</p>
                 </div>
               </div>
 
-              <p style={{ textAlign: "justify", marginTop: "16px" }}><strong>Аннотация:</strong> {selectedBook.annotation || "—"}</p>
+              {selectedBook.annotation && selectedBook.annotation.trim() !== "" && (
+                <p style={{ textAlign: "justify", marginTop: "16px" }}><strong>Аннотация:</strong> {selectedBook.annotation}</p>
+              )}
                 
               <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
                 {getPdfUrl(selectedBook) && (
