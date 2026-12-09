@@ -605,7 +605,7 @@ export default function App() {
     (filterRack ? 1 : 0) +
     (filterShelf ? 1 : 0);
 
-  const handleToggleFullText = async () => {
+    const handleToggleFullText = async () => {
     const nextState = !fullTextEnabled;
     setFullTextEnabled(nextState);
 
@@ -613,7 +613,8 @@ export default function App() {
       setIndexLoading(true);
       setIndexProgress(0);
       try {
-        const response = await fetch("https://storage.yandexcloud.net/bazhov-library-files/search/index.json");
+        // Меняем ссылку на .gz
+        const response = await fetch("https://storage.yandexcloud.net/bazhov-library-files/search/index.json.gz");
         if (!response.ok) throw new Error("Ошибка загрузки индекса");
         
         const contentLength = response.headers.get("Content-Length");
@@ -635,23 +636,26 @@ export default function App() {
           }
         }
         
-        const allChunks = new Uint8Array(loaded);
+        // Склеиваем сжатые чанки
+        const compressedData = new Uint8Array(loaded);
         let offset = 0;
         for (const chunk of chunks) {
-          allChunks.set(chunk, offset);
+          compressedData.set(chunk, offset);
           offset += chunk.length;
         }
+
+        setIndexProgress(100);
         
-        const jsonString = new TextDecoder().decode(allChunks);
-                const index = MiniSearch.loadJSON(jsonString, {
+        // --- РАСПАКОВКА GZIP ---
+        const ds = new DecompressionStream("gzip");
+        const decompressedStream = new Blob([compressedData]).stream().pipeThrough(ds);
+        const jsonString = await new Response(decompressedStream).text();
+
+        // Загружаем распакованный JSON в MiniSearch
+        const index = MiniSearch.loadJSON(jsonString, {
           fields: ["text"],
           storeFields: ["text"],
-          searchOptions: { 
-            boost: { text: 2 }, 
-            fuzzy: 0.2, 
-            prefix: true,
-            combineWith: "AND" 
-          }
+          searchOptions: { boost: { text: 2 }, fuzzy: 0.2, prefix: true }
         });
         setSearchIndex(index);
       } catch (e) {
@@ -662,7 +666,6 @@ export default function App() {
       }
     }
   };
-
   const visibleBooks = useMemo(() => {
     return books.filter((book: Book) => {
       if (book.published === false) return false;
