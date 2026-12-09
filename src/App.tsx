@@ -818,6 +818,10 @@ export default function App() {
     setTheme(theme === "light" ? "dark" : "light");
   };
 
+  // Форматирование даты ДД/ММ/ГГГГ
+  const today = new Date();
+  const formattedDate = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+
   return (
     <main className={`app ${isAppLoading ? "is-loading" : ""}`}>
       
@@ -1027,15 +1031,14 @@ export default function App() {
         .book-card.visible { opacity: 1; transform: translateY(0); }
         .book-card:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); transform: translateY(-2px); }
 
-        /* Убираем зеленую полосу (тег) */
+        /* Мета-данные (категория/жанр) на карточке */
         .book-meta {
           grid-column: 1 / -1;
-          justify-self: center;
-          text-align: center;
+          text-align: left;
           font-size: 0.9rem;
           color: var(--color-green);
           font-weight: 600;
-          margin-bottom: 8px;
+          margin-bottom: 4px;
         }
         .book-divider { color: var(--color-border); margin: 0 4px; }
         .book-gen { font-weight: 400; }
@@ -1044,14 +1047,14 @@ export default function App() {
         .cover-image { width: 100%; height: 100%; object-fit: cover; display: block; }
         .cover-placeholder { font-size: 0.8rem; text-align: center; padding: 8px; line-height: 1.4; }
         
-        .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+        .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 10px; }
         .book-info > h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.25; color: var(--color-green); }
-        .title-btn { cursor: pointer; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; color: inherit !important; font: inherit !important; text-align: center; }
+        .title-btn { cursor: pointer; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; color: inherit !important; font: inherit !important; text-align: left; }
         .title-btn:hover { background: transparent !important; color: var(--color-green-dark) !important; }
         .book-info p { margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--color-text); }
         .book-info p strong { display: block; font-weight: 600; color: var(--color-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
         
-        .card-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); width: 100%; }
+        .card-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); width: 100%; }
         .card-actions button, .card-actions a { padding: 6px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; border-radius: 4px; }
         .card-actions a { color: var(--color-green); border: 1px solid var(--color-green); text-decoration: none; transition: background 0.15s; }
         .card-actions a:hover { background: var(--color-green); color: #fff !important; }
@@ -1062,19 +1065,26 @@ export default function App() {
         /* --- МОДАЛЬНЫЕ ОКНА --- */
         .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
         .toc-backdrop { z-index: 110; }
-        .modal { width: min(720px, 100%); max-height: 90vh; overflow: auto; padding: 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
-        .toc-modal { width: min(640px, 100%); }
+        .modal { width: min(720px, 100%); max-height: 90vh; overflow: auto; padding: 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); text-align: center; }
+        .toc-modal { width: min(640px, 100%); text-align: left; }
+        
+        /* Изменения для модального окна по запросу */
         .modal-header { padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--color-border); text-align: center; }
-        .modal h2 { margin: 0; font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; color: var(--color-green); }
-        .modal-book-layout { display: grid; grid-template-columns: 160px 1fr; gap: 24px; margin-bottom: 20px; align-items: start; }
+        .modal h2 { margin: 0; font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--color-green); }
+        
+        .modal-book-layout { display: grid; grid-template-columns: 160px 1fr; gap: 24px; margin-bottom: 20px; align-items: start; text-align: left; }
         .modal-cover { width: 160px; aspect-ratio: 3 / 4; border-radius: 4px; overflow: hidden; border: 1px solid var(--color-border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
         .modal-cover .cover-wrap { width: 100%; height: 100%; grid-column: auto; grid-row: auto; box-shadow: none; border: none; border-radius: 0; }
+        
         .modal-book-main p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.55; color: var(--color-text); }
         .modal-book-main p strong { font-weight: 700; color: var(--color-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
-        .modal p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.55; color: var(--color-text); }
+        
+        .modal p { margin: 0 0 10px; font-size: 1rem; line-height: 1.6; color: var(--color-text); }
         .modal p strong { font-weight: 700; color: var(--color-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
+        
         .modal a { color: var(--color-green); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--color-green); }
-        .toc-list { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+        
+        .toc-list { list-style: none; padding: 0; margin: 0; counter-reset: toc; text-align: left; }
         .toc-list li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-border); font-size: 0.95rem; }
         .toc-list li:last-child { border-bottom: none; }
         .toc-list a, .toc-list .toc-title { flex: 1; min-width: 0; color: var(--color-text); text-decoration: none; }
@@ -1158,7 +1168,7 @@ export default function App() {
             <h1 className="page-title">Скачать каталог</h1>
             <div className="page-content">
               <p>Количество книг в базе: <strong>{books.length}</strong></p>
-              <p>Последнее обновление: <strong>{new Date().toLocaleDateString("ru-RU")}</strong></p>
+              <p>Последнее обновление: <strong>{formattedDate}</strong></p>
               <div style={{ marginTop: 32 }}>
                 <button className="btn-primary" style={{ fontSize: "1.1rem", padding: "14px 28px" }} onClick={handleDownloadCsv}>
                   Загрузить каталог в формате CSV
