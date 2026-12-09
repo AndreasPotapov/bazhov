@@ -493,8 +493,18 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload }: {
 
   return (
     <article className={`book-card ${isVisible ? "visible" : ""}`} ref={ref}>
-      <span className="tag">{(book.categories || []).join(", ") || "Без категории"}</span>
+      <div className="book-meta">
+        <span className="book-cat">{(book.categories || []).join(", ") || "Без категории"}</span>
+        {book.genres && book.genres.length > 0 && (
+          <>
+            <span className="book-divider"> | </span>
+            <span className="book-gen">{(book.genres || []).join(", ")}</span>
+          </>
+        )}
+      </div>
+
       {fileUrl && <PdfCover src={fileUrl} coverUrl={book.coverUrl} alt={`Обложка книги «${book.title}»`} />}
+      
       <div className="book-info">
         <h2>
           <button className="title-btn" onClick={onOpen} type="button">
@@ -535,9 +545,8 @@ function TocModal({ book, onClose }: { book: Book; onClose: () => void }) {
         aria-label="Оглавление книги"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="topbar">
+        <div className="modal-header">
           <h2>Оглавление</h2>
-          <button className="secondary" onClick={onClose}>Закрыть</button>
         </div>
         <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>
           {book.title}
@@ -589,9 +598,8 @@ export default function App() {
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [tocBook, setTocBook] = useState<Book | null>(null);
   
-  // Изменено на 20
   const [visibleCount, setVisibleCount] = useState(20); 
-  const [currentPage, setCurrentPage] = useState<"catalog" | "about">("catalog");
+  const [currentPage, setCurrentPage] = useState<"catalog" | "about" | "catalog-download">("catalog");
 
   const [fullTextEnabled, setFullTextEnabled] = useState(false);
   const [searchIndex, setSearchIndex] = useState<MiniSearch | null>(null);
@@ -605,16 +613,13 @@ export default function App() {
     return t;
   });
 
-  // Состояния для загрузки и анимации темы
   const [isAppLoading, setIsAppLoading] = useState(true);
-  const [rippleCoords, setRippleCoords] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  // Симуляция загрузки при старте
   useEffect(() => {
     const timer = setTimeout(() => setIsAppLoading(false), 1200);
     return () => clearTimeout(timer);
@@ -623,17 +628,6 @@ export default function App() {
   useEffect(() => {
     setVisibleCount(20);
   }, [query, selectedCategories, selectedGenres, yearRange, filterAuthor, filterPublisher, filterRack, filterShelf, fullTextEnabled]);
-
-  // Предзагрузка обложек следующих 5 книг
-  useEffect(() => {
-    const booksToPreload = visibleBooks.slice(visibleCount, visibleCount + 5);
-    booksToPreload.forEach(book => {
-      if (book.coverUrl) {
-        const img = new Image();
-        img.src = book.coverUrl;
-      }
-    });
-  }, [visibleCount]); // Зависимость от visibleCount (когда нажимаем "Показать еще")
 
   const filterableBooks = useMemo(() => books.filter((book: Book) => book.published !== false), [books]);
 
@@ -820,10 +814,8 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
-  const toggleTheme = (e: React.MouseEvent) => {
-    setRippleCoords({ x: e.clientX, y: e.clientY });
+  const toggleTheme = () => {
     setTheme(theme === "light" ? "dark" : "light");
-    setTimeout(() => setRippleCoords(null), 800); // Сброс после анимации
   };
 
   return (
@@ -834,17 +826,6 @@ export default function App() {
         <div className="loading-screen">
           <h1 className="loading-text">Загрузка...</h1>
         </div>
-      )}
-
-      {/* Анимация переключения темы */}
-      {rippleCoords && (
-        <div 
-          className="theme-ripple"
-          style={{
-            top: rippleCoords.y,
-            left: rippleCoords.x
-          }}
-        />
       )}
 
       <style>{`
@@ -872,6 +853,7 @@ export default function App() {
           --color-header-text: #ffffff;
           --font-display: "Wremena", Georgia, "Times New Roman", serif;
           --font-body: "Cochin", Georgia, system-ui, -apple-system, serif;
+          transition: background-color 0.3s ease, color 0.3s ease;
         }
         [data-theme="dark"] {
           --color-green: #4a7a5e; --color-green-dark: #31563f; --color-green-light: #2a3a30;
@@ -882,7 +864,16 @@ export default function App() {
           --color-header-text: #edece8;
         }
         * { box-sizing: border-box; }
-        body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background 0.2s, color 0.2s; }
+        body { 
+          margin: 0; 
+          background: var(--color-bg); 
+          color: var(--color-text); 
+          font-family: var(--font-body); 
+          font-size: 16px; 
+          line-height: 1.6; 
+          -webkit-font-smoothing: antialiased; 
+          transition: background-color 0.3s ease, color 0.3s ease;
+        }
         
         /* --- ГЛАВНЫЙ КОНТЕЙНЕР --- */
         .app { 
@@ -902,7 +893,8 @@ export default function App() {
         .loading-screen {
           position: fixed;
           inset: 0;
-          background: var(--color-bg);
+          background: var(--color-green);
+          color: #ffffff;
           z-index: 9999;
           display: flex;
           align-items: center;
@@ -912,7 +904,7 @@ export default function App() {
         .loading-text {
           font-family: var(--font-display);
           font-size: 3rem;
-          color: var(--color-green);
+          color: #ffffff;
           margin: 0;
           animation: textSlideLeft 0.8s cubic-bezier(0.77, 0, 0.175, 1) 1s forwards;
         }
@@ -923,22 +915,7 @@ export default function App() {
           to { transform: translateX(-150px); opacity: 0; }
         }
 
-        /* --- АНИМАЦИЯ СМЕНЫ ТЕМЫ --- */
-        .theme-ripple {
-          position: fixed;
-          width: 10px; height: 10px;
-          border-radius: 50%;
-          background: var(--color-bg);
-          transform: translate(-50%, -50%) scale(0);
-          z-index: 9998;
-          pointer-events: none;
-          animation: rippleGrow 0.8s ease-out forwards;
-        }
-        @keyframes rippleGrow {
-          to { transform: translate(-50%, -50%) scale(1000); }
-        }
-
-        /* --- ВЕРХНЕЕ МЕНЮ --- */
+        /* --- ВЕРХНЕЕ МЕНЮ (STICKY) --- */
         .topbar { 
           display: flex; 
           align-items: center; 
@@ -946,7 +923,11 @@ export default function App() {
           color: var(--color-header-text); 
           padding: 0 40px; 
           height: 70px;
-          margin: 0 -40px 40px; /* Растягиваем на всю ширину */
+          margin: 0 -40px 40px; 
+          position: sticky;
+          top: 0;
+          z-index: 100;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
           transition: background 0.3s;
         }
         
@@ -1034,12 +1015,11 @@ export default function App() {
           border: 1px solid var(--color-border); 
           border-radius: 6px; 
           display: grid; 
-          grid-template-columns: 120px 1fr; /* Уменьшили обложку для 2 колонок */
+          grid-template-columns: 120px 1fr; 
           gap: 16px 24px; 
           align-items: start; 
           box-shadow: 0 2px 12px rgba(0,0,0,0.03);
           
-          /* Анимация скролла */
           opacity: 0;
           transform: translateY(30px);
           transition: opacity 0.6s ease-out, transform 0.6s ease-out;
@@ -1047,19 +1027,31 @@ export default function App() {
         .book-card.visible { opacity: 1; transform: translateY(0); }
         .book-card:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); transform: translateY(-2px); }
 
-        .tag { grid-column: 2; grid-row: 1; justify-self: start; margin-bottom: 0; display: inline-block; padding: 3px 10px; border-radius: 2px; background: var(--color-bg); color: var(--color-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+        /* Убираем зеленую полосу (тег) */
+        .book-meta {
+          grid-column: 1 / -1;
+          justify-self: center;
+          text-align: center;
+          font-size: 0.9rem;
+          color: var(--color-green);
+          font-weight: 600;
+          margin-bottom: 8px;
+        }
+        .book-divider { color: var(--color-border); margin: 0 4px; }
+        .book-gen { font-weight: 400; }
+
         .cover-wrap { grid-column: 1; grid-row: 2; width: 120px; aspect-ratio: 3 / 4; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
         .cover-image { width: 100%; height: 100%; object-fit: cover; display: block; }
         .cover-placeholder { font-size: 0.8rem; text-align: center; padding: 8px; line-height: 1.4; }
         
-        .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-        .book-info > h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.25; color: var(--color-green); }
-        .title-btn { cursor: pointer; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; color: inherit !important; font: inherit !important; text-align: left; }
+        .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+        .book-info > h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.25; color: var(--color-green); }
+        .title-btn { cursor: pointer; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; color: inherit !important; font: inherit !important; text-align: center; }
         .title-btn:hover { background: transparent !important; color: var(--color-green-dark) !important; }
         .book-info p { margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--color-text); }
         .book-info p strong { display: block; font-weight: 600; color: var(--color-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
         
-        .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); }
+        .card-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); width: 100%; }
         .card-actions button, .card-actions a { padding: 6px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; border-radius: 4px; }
         .card-actions a { color: var(--color-green); border: 1px solid var(--color-green); text-decoration: none; transition: background 0.15s; }
         .card-actions a:hover { background: var(--color-green); color: #fff !important; }
@@ -1072,8 +1064,8 @@ export default function App() {
         .toc-backdrop { z-index: 110; }
         .modal { width: min(720px, 100%); max-height: 90vh; overflow: auto; padding: 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
         .toc-modal { width: min(640px, 100%); }
-        .modal .topbar { padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; }
-        .modal h2 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--color-green); }
+        .modal-header { padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--color-border); text-align: center; }
+        .modal h2 { margin: 0; font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; color: var(--color-green); }
         .modal-book-layout { display: grid; grid-template-columns: 160px 1fr; gap: 24px; margin-bottom: 20px; align-items: start; }
         .modal-cover { width: 160px; aspect-ratio: 3 / 4; border-radius: 4px; overflow: hidden; border: 1px solid var(--color-border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
         .modal-cover .cover-wrap { width: 100%; height: 100%; grid-column: auto; grid-row: auto; box-shadow: none; border: none; border-radius: 0; }
@@ -1117,7 +1109,6 @@ export default function App() {
           .app { padding: 0 16px 60px; }
           .topbar { margin: 0 -16px 24px; padding: 12px 16px; }
           .book-card { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
-          .tag { grid-column: 1; grid-row: auto; justify-self: start; }
           .cover-wrap { grid-column: 1; grid-row: auto; justify-self: center; width: 140px; }
           .book-info { grid-column: 1; grid-row: auto; width: 100%; }
           .search-line { flex-direction: column; align-items: stretch; }
@@ -1131,30 +1122,23 @@ export default function App() {
 
       {/* --- ВЕРХНЕЕ МЕНЮ --- */}
       <header className="topbar">
-        {/* 1. Тумблер темы */}
         <div className="theme-toggle-wrap" onClick={toggleTheme} title="Переключить тему">
           {theme === "light" ? (
-            // Иконка Солнца
             <svg className="theme-icon" viewBox="0 0 24 24">
               <path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93zM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121zm2.121-14.85l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM23 11v2h-3v-2h3zM4 11v2H1v-2h3z"/>
             </svg>
           ) : (
-            // Иконка Луны
             <svg className="theme-icon" viewBox="0 0 24 24">
               <path d="M10 7a7 7 0 0 0 12 4.9v.1c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2h.1A6.979 6.979 0 0 0 10 7zm-6 5a8 8 0 0 0 15.062 3.762A9 9 0 0 1 8.238 4.938 7.999 7.999 0 0 0 4 12z"/>
             </svg>
           )}
         </div>
 
-        {/* 2. Название */}
         <h1 className="brand-title" onClick={() => { setCurrentPage("catalog"); window.scrollTo(0,0); }}>
           Электронная библиотека Павла Бажова
         </h1>
 
-        {/* 3. Каталог (скачивание) */}
-        <span className="menu-link" onClick={handleDownloadCsv}>Каталог</span>
-
-        {/* 4. О проекте */}
+        <span className="menu-link" onClick={() => { setCurrentPage("catalog-download"); window.scrollTo(0,0); }}>Каталог</span>
         <span className="menu-link" onClick={() => { setCurrentPage("about"); window.scrollTo(0,0); }}>О проекте</span>
       </header>
 
@@ -1165,6 +1149,21 @@ export default function App() {
             <div className="page-content">
               <p>Здесь будет текст, описывающий работу сайта, историю коллекции и цели проекта.</p>
               <p className="muted">(Текст будет добавлен позже)</p>
+            </div>
+          </section>
+        )}
+
+        {currentPage === "catalog-download" && (
+          <section className="panel">
+            <h1 className="page-title">Скачать каталог</h1>
+            <div className="page-content">
+              <p>Количество книг в базе: <strong>{books.length}</strong></p>
+              <p>Последнее обновление: <strong>{new Date().toLocaleDateString("ru-RU")}</strong></p>
+              <div style={{ marginTop: 32 }}>
+                <button className="btn-primary" style={{ fontSize: "1.1rem", padding: "14px 28px" }} onClick={handleDownloadCsv}>
+                  Загрузить каталог в формате CSV
+                </button>
+              </div>
             </div>
           </section>
         )}
@@ -1374,9 +1373,8 @@ export default function App() {
             aria-label="Карточка книги"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="topbar">
+            <div className="modal-header">
               <h2>{selectedBook.title}</h2>
-              <button className="secondary" onClick={() => setSelectedBook(null)}>Закрыть</button>
             </div>
 
             <div className="modal-book-layout">
@@ -1399,7 +1397,7 @@ export default function App() {
 
             <p><strong>Аннотация:</strong> {selectedBook.annotation || "—"}</p>
               
-            <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap", alignItems: "center" }}>
+            <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
               {getPdfUrl(selectedBook) && (
                 <a href={getPdfUrl(selectedBook)} target="_blank" rel="noreferrer">Открыть PDF</a>
               )}
