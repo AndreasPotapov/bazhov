@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
 import { russian } from "multilingual-stemmer";
@@ -44,7 +44,6 @@ const RACK_NAMES: Record<string, string> = {
   "5": "Спальня: Ермак",
   "6": "Спальня: Вазы"
 };
-
 
 // --- РУБРИКАТОР ---
 const RUBRICATOR = [
@@ -236,31 +235,16 @@ function RubricatorSelector({
             return (
               <div key={cat.id} style={{ marginBottom: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 0' }}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExpanded(prev => prev.includes(cat.id)
-                        ? prev.filter(x => x !== cat.id)
-                        : [...prev, cat.id]
-                      )
-                    }
-                    style={{
-                      background: 'none', border: 'none', cursor: 'pointer',
-                      width: '20px', padding: 0, fontSize: '12px', color: 'var(--color-muted)'
-                    }}
-                  >
+                  <button type="button" onClick={() =>
+                    setExpanded(prev => prev.includes(cat.id) ? prev.filter(x => x !== cat.id) : [...prev, cat.id])
+                  } style={{ background: 'none', border: 'none', cursor: 'pointer', width: '20px', padding: 0, fontSize: '12px', color: 'var(--color-muted)' }}>
                     {isExpanded ? "▼" : "►"}
                   </button>
-                  <div
-                    style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
-                    onClick={() => toggleCategory(cat.name)}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isCatSelected}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+                    onClick={() => toggleCategory(cat.name)}>
+                    <input type="checkbox" checked={isCatSelected}
                       onChange={(e) => { e.stopPropagation(); toggleCategory(cat.name); }}
-                      style={{ margin: 0, width: '16px', height: '16px', cursor: 'pointer' }}
-                    />
+                      style={{ margin: 0, width: '16px', height: '16px', cursor: 'pointer' }} />
                     <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-green)' }}>
                       {cat.name}
                     </span>
@@ -269,17 +253,11 @@ function RubricatorSelector({
                 {isExpanded && (
                   <div style={{ marginLeft: '28px', display: 'grid', gap: '4px', marginTop: '4px' }}>
                     {cat.genres.map(g => (
-                      <div
-                        key={g}
-                        style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px' }}
-                        onClick={() => toggleGenre(g, cat.name)}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedGenres.includes(g)}
+                      <div key={g} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px' }}
+                        onClick={() => toggleGenre(g, cat.name)}>
+                        <input type="checkbox" checked={selectedGenres.includes(g)}
                           onChange={(e) => { e.stopPropagation(); toggleGenre(g, cat.name); }}
-                          style={{ margin: 0, width: '16px', height: '16px', cursor: 'pointer' }}
-                        />
+                          style={{ margin: 0, width: '16px', height: '16px', cursor: 'pointer' }} />
                         <span style={{ color: 'var(--color-text)' }}>{g}</span>
                       </div>
                     ))}
@@ -368,28 +346,18 @@ function matchesSearch(book: Book, query: string): boolean {
   const cleanQuery = query.trim().toLowerCase();
   if (!cleanQuery) return true;
 
-  // 1. Собираем "сырой" текст книги (без стемминга) для поиска инициалов
   const rawBookText = [
-    book.title,
-    ...book.authors,
-    book.publisher,
-    ...(book.categories || []),
-    ...(book.genres || []),
-    book.annotation,
-    book.inventoryNumber,
-    book.year?.toString(),
-    book.rack,
-    book.shelf,
+    book.title, ...book.authors, book.publisher, ...(book.categories || []),
+    ...(book.genres || []), book.annotation, book.inventoryNumber,
+    book.year?.toString(), book.rack, book.shelf,
   ].filter(Boolean).join(" ").toLowerCase();
 
-  // 2. Прямой поиск: разбиваем запрос на слова и проверяем их наличие
   const queryWords = cleanQuery.split(/[^a-zа-яё0-9]+/i).filter(Boolean);
   if (queryWords.length > 0) {
     const rawMatches = queryWords.every(word => rawBookText.includes(word));
     if (rawMatches) return true;
   }
 
-  // 3. Если прямой поиск не сработал — используем стемминг
   const queryStems = stemText(query);
   if (queryStems.length === 0) return true;
   const bookStemList = bookStems(book);
@@ -495,6 +463,64 @@ function PdfRenderCover({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+// --- КАРТОЧКА С АНИМАЦИЕЙ СКРОЛЛА ---
+function AnimatedBookCard({ book, onOpen, onToc, onDownload }: {
+  book: Book;
+  onOpen: () => void;
+  onToc: () => void;
+  onDownload: (e: React.MouseEvent) => void;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const fileUrl = getPdfUrl(book);
+  const rackName = RACK_NAMES[book.rack || ""] || "—";
+  const hasToc = !!(book.toc && book.toc.length > 0);
+
+  return (
+    <article className={`book-card ${isVisible ? "visible" : ""}`} ref={ref}>
+      <span className="tag">{(book.categories || []).join(", ") || "Без категории"}</span>
+      {fileUrl && <PdfCover src={fileUrl} coverUrl={book.coverUrl} alt={`Обложка книги «${book.title}»`} />}
+      <div className="book-info">
+        <h2>
+          <button className="title-btn" onClick={onOpen} type="button">
+            {book.title}
+          </button>
+        </h2>
+        {book.authors.length > 0 && (<p><strong>Автор</strong>{book.authors.join(", ")}</p>)}
+        {book.year && (<p><strong>Год издания</strong>{book.year}</p>)}
+        {book.publisher && (<p><strong>Издательство</strong>{book.publisher}</p>)}
+        {(book.rack || book.shelf) && (
+          <p><strong>Место хранения</strong>{rackName}, полка № {book.shelf || "—"}</p>
+        )}
+        <div className="card-actions">
+          <button className="secondary" onClick={onOpen}>Подробнее</button>
+          {hasToc && <button className="secondary" onClick={onToc}>Оглавление</button>}
+          {fileUrl && (
+            <a href={fileUrl} target="_blank" rel="noreferrer" onClick={onDownload}>
+              Скачать PDF
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
 // --- МОДАЛЬНОЕ ОКНО ОГЛАВЛЕНИЯ ---
 function TocModal({ book, onClose }: { book: Book; onClose: () => void }) {
   const toc = book.toc || [];
@@ -562,9 +588,10 @@ export default function App() {
   const [filterShelf, setFilterShelf] = useState("");
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [tocBook, setTocBook] = useState<Book | null>(null);
-  const [visibleCount, setVisibleCount] = useState(5);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState<"catalog" | "about" | "download">("catalog");
+  
+  // Изменено на 20
+  const [visibleCount, setVisibleCount] = useState(20); 
+  const [currentPage, setCurrentPage] = useState<"catalog" | "about">("catalog");
 
   const [fullTextEnabled, setFullTextEnabled] = useState(false);
   const [searchIndex, setSearchIndex] = useState<MiniSearch | null>(null);
@@ -578,14 +605,35 @@ export default function App() {
     return t;
   });
 
+  // Состояния для загрузки и анимации темы
+  const [isAppLoading, setIsAppLoading] = useState(true);
+  const [rippleCoords, setRippleCoords] = useState<{ x: number; y: number } | null>(null);
+
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  // Симуляция загрузки при старте
   useEffect(() => {
-    setVisibleCount(5);
+    const timer = setTimeout(() => setIsAppLoading(false), 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    setVisibleCount(20);
   }, [query, selectedCategories, selectedGenres, yearRange, filterAuthor, filterPublisher, filterRack, filterShelf, fullTextEnabled]);
+
+  // Предзагрузка обложек следующих 5 книг
+  useEffect(() => {
+    const booksToPreload = visibleBooks.slice(visibleCount, visibleCount + 5);
+    booksToPreload.forEach(book => {
+      if (book.coverUrl) {
+        const img = new Image();
+        img.src = book.coverUrl;
+      }
+    });
+  }, [visibleCount]); // Зависимость от visibleCount (когда нажимаем "Показать еще")
 
   const filterableBooks = useMemo(() => books.filter((book: Book) => book.published !== false), [books]);
 
@@ -605,7 +653,7 @@ export default function App() {
     (filterRack ? 1 : 0) +
     (filterShelf ? 1 : 0);
 
-    const handleToggleFullText = async () => {
+  const handleToggleFullText = async () => {
     const nextState = !fullTextEnabled;
     setFullTextEnabled(nextState);
 
@@ -613,7 +661,6 @@ export default function App() {
       setIndexLoading(true);
       setIndexProgress(0);
       try {
-        // Меняем ссылку на .gz
         const response = await fetch("https://storage.yandexcloud.net/bazhov-library-files/search/index.json.gz");
         if (!response.ok) throw new Error("Ошибка загрузки индекса");
         
@@ -636,7 +683,6 @@ export default function App() {
           }
         }
         
-        // Склеиваем сжатые чанки
         const compressedData = new Uint8Array(loaded);
         let offset = 0;
         for (const chunk of chunks) {
@@ -646,12 +692,10 @@ export default function App() {
 
         setIndexProgress(100);
         
-        // --- РАСПАКОВКА GZIP ---
         const ds = new DecompressionStream("gzip");
         const decompressedStream = new Blob([compressedData]).stream().pipeThrough(ds);
         const jsonString = await new Response(decompressedStream).text();
 
-        // Загружаем распакованный JSON в MiniSearch
         const index = MiniSearch.loadJSON(jsonString, {
           fields: ["text"],
           storeFields: ["text"],
@@ -666,6 +710,7 @@ export default function App() {
       }
     }
   };
+
   const visibleBooks = useMemo(() => {
     return books.filter((book: Book) => {
       if (book.published === false) return false;
@@ -717,15 +762,8 @@ export default function App() {
     return RACK_NAMES[rack] || `Шкаф №${rack}`;
   };
 
-  const handleSurprise = () => {
-    if (filterableBooks.length === 0) return;
-    const randomBook = filterableBooks[Math.floor(Math.random() * filterableBooks.length)];
-    setCurrentPage("catalog");
-    setSelectedBook(randomBook);
-    setMenuOpen(false);
-  };
-
-  const handleDownloadPdf = async (book: Book) => {
+  const handleDownloadPdf = async (book: Book, e: React.MouseEvent) => {
+    e.preventDefault();
     const url = getPdfUrl(book);
     if (!url) return;
 
@@ -750,8 +788,8 @@ export default function App() {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(blobUrl);
-    } catch (e) {
-      console.error("[Download] Ошибка:", e);
+    } catch (err) {
+      console.error("[Download] Ошибка:", err);
       window.open(url, "_blank");
     }
   };
@@ -782,8 +820,33 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const toggleTheme = (e: React.MouseEvent) => {
+    setRippleCoords({ x: e.clientX, y: e.clientY });
+    setTheme(theme === "light" ? "dark" : "light");
+    setTimeout(() => setRippleCoords(null), 800); // Сброс после анимации
+  };
+
   return (
-    <main className="app">
+    <main className={`app ${isAppLoading ? "is-loading" : ""}`}>
+      
+      {/* Экран загрузки */}
+      {isAppLoading && (
+        <div className="loading-screen">
+          <h1 className="loading-text">Загрузка...</h1>
+        </div>
+      )}
+
+      {/* Анимация переключения темы */}
+      {rippleCoords && (
+        <div 
+          className="theme-ripple"
+          style={{
+            top: rippleCoords.y,
+            left: rippleCoords.x
+          }}
+        />
+      )}
+
       <style>{`
         @font-face {
           font-family: "Wremena";
@@ -805,39 +868,136 @@ export default function App() {
           --color-bg: #f6f5f1; --color-surface: #ffffff; --color-text: #252b25;
           --color-muted: #62675f; --color-border: #e6e3da; --color-danger: #9d3535;
           --color-warning: #8a5b00; --color-error: #a12f2f;
+          --color-header-bg: #31563f;
+          --color-header-text: #ffffff;
           --font-display: "Wremena", Georgia, "Times New Roman", serif;
           --font-body: "Cochin", Georgia, system-ui, -apple-system, serif;
         }
         [data-theme="dark"] {
-          --color-green: #31563f; --color-green-dark: #4a7a5e; --color-green-light: #2a3a30;
+          --color-green: #4a7a5e; --color-green-dark: #31563f; --color-green-light: #2a3a30;
           --color-bg: #1e1e1e; --color-surface: #2a2826; --color-text: #edece8;
           --color-muted: #a8a5a0; --color-border: #3a3836; --color-danger: #d35f5f;
           --color-warning: #e0a04a; --color-error: #e78080;
+          --color-header-bg: #1a2b20;
+          --color-header-text: #edece8;
         }
         * { box-sizing: border-box; }
         body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background 0.2s, color 0.2s; }
-        button, input, select, textarea { font: inherit; }
-        button { cursor: pointer; }
-        .app { max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; min-height: 100vh; }
-        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 20px; margin-bottom: 40px; border-bottom: 2px solid var(--color-green); }
-        .brand h1 { margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -0.01em; color: var(--color-green); line-height: 1.15; }
-        .brand .muted { font-size: 0.95rem; }
-        .muted { color: var(--color-muted); }
-        .burger-btn { background: transparent; color: var(--color-green); border: 1.5px solid var(--color-green); border-radius: 6px; padding: 8px 12px; font-size: 1.4rem; line-height: 1; min-width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s; }
-        .burger-btn:hover { background: var(--color-green); color: #fff !important; }
-        .menu-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 100; animation: fadeIn 0.2s ease-out; }
-        .side-menu { position: fixed; top: 0; right: 0; bottom: 0; width: 340px; max-width: 90vw; background: var(--color-surface); z-index: 101; padding: 20px 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: -4px 0 24px rgba(0, 0, 0, 0.2); animation: slideIn 0.25s ease-out; }
-        .side-menu .menu-close { align-self: flex-end; background: transparent; color: var(--color-text); border: none; font-size: 1.6rem; padding: 4px 10px; line-height: 1; margin-bottom: 12px; border-radius: 4px; }
-        .side-menu .menu-close:hover { background: var(--color-bg); }
-        .side-menu .menu-item { background: transparent; color: var(--color-text); border: none; text-align: left; padding: 16px 18px; font-size: 1.2rem; border-radius: 6px; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.01em; transition: background 0.15s, color 0.15s; }
-        .side-menu .menu-item:hover { background: var(--color-bg); color: var(--color-green); }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
-        .panel { padding: 24px; margin: 0 0 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; }
-        .panel strong { display: block; font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 6px; color: var(--color-green); }
-        .panel p { margin: 0; }
-        .page-title { font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--color-green); margin: 0 0 20px; }
-        .page-content p { font-size: 1rem; line-height: 1.7; color: var(--color-text); margin: 0 0 16px; }
+        
+        /* --- ГЛАВНЫЙ КОНТЕЙНЕР --- */
+        .app { 
+          width: 100%; 
+          max-width: 1600px; 
+          margin: 0 auto; 
+          padding: 0 40px 80px; 
+          display: flex; 
+          flex-direction: column; 
+          min-height: 100vh;
+          opacity: 1;
+          transition: opacity 0.8s ease-out;
+        }
+        .app.is-loading { opacity: 0; }
+        
+        /* --- ЭКРАН ЗАГРУЗКИ --- */
+        .loading-screen {
+          position: fixed;
+          inset: 0;
+          background: var(--color-bg);
+          z-index: 9999;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          animation: slideOut 0.8s cubic-bezier(0.77, 0, 0.175, 1) 1s forwards; 
+        }
+        .loading-text {
+          font-family: var(--font-display);
+          font-size: 3rem;
+          color: var(--color-green);
+          margin: 0;
+          animation: textSlideLeft 0.8s cubic-bezier(0.77, 0, 0.175, 1) 1s forwards;
+        }
+        @keyframes slideOut {
+          to { opacity: 0; visibility: hidden; }
+        }
+        @keyframes textSlideLeft {
+          to { transform: translateX(-150px); opacity: 0; }
+        }
+
+        /* --- АНИМАЦИЯ СМЕНЫ ТЕМЫ --- */
+        .theme-ripple {
+          position: fixed;
+          width: 10px; height: 10px;
+          border-radius: 50%;
+          background: var(--color-bg);
+          transform: translate(-50%, -50%) scale(0);
+          z-index: 9998;
+          pointer-events: none;
+          animation: rippleGrow 0.8s ease-out forwards;
+        }
+        @keyframes rippleGrow {
+          to { transform: translate(-50%, -50%) scale(1000); }
+        }
+
+        /* --- ВЕРХНЕЕ МЕНЮ --- */
+        .topbar { 
+          display: flex; 
+          align-items: center; 
+          background: var(--color-header-bg); 
+          color: var(--color-header-text); 
+          padding: 0 40px; 
+          height: 70px;
+          margin: 0 -40px 40px; /* Растягиваем на всю ширину */
+          transition: background 0.3s;
+        }
+        
+        .menu-link {
+          color: var(--color-header-text);
+          text-decoration: none;
+          font-size: 1rem;
+          font-family: var(--font-body);
+          font-weight: 500;
+          cursor: pointer;
+          opacity: 0.8;
+          transition: opacity 0.2s;
+          margin-left: 24px;
+          white-space: nowrap;
+        }
+        .menu-link:hover { opacity: 1; }
+
+        .brand-title {
+          font-family: var(--font-display);
+          font-size: 1.4rem;
+          font-weight: 700;
+          margin: 0;
+          color: var(--color-header-text);
+          cursor: pointer;
+          margin: 0 40px;
+          flex: 1;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        /* --- ТУМБЛЕР ТЕМЫ В МЕНЮ --- */
+        .theme-toggle-wrap {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.1);
+          transition: background 0.2s;
+        }
+        .theme-toggle-wrap:hover { background: rgba(255, 255, 255, 0.2); }
+        .theme-icon { width: 22px; height: 22px; fill: var(--color-header-text); }
+
+        /* --- ПАНЕЛЬ И ПОИСК --- */
+        .panel { padding: 24px; margin: 0 0 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; }
+        .page-title { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; color: var(--color-green); margin: 0 0 20px; }
+        .page-content p { font-size: 1.1rem; line-height: 1.7; color: var(--color-text); margin: 0 0 16px; max-width: 800px; }
+        
         .search-area { margin-bottom: 40px; }
         .search-line { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
         .search-input-inner { width: 100%; min-height: 52px; padding: 0 12px 0 20px; border: none; background: transparent; color: var(--color-text); font-size: 1rem; font-family: var(--font-body); outline: none; }
@@ -845,6 +1005,7 @@ export default function App() {
         .search-input-inner::-webkit-search-cancel-button { -webkit-appearance: none; }
         .filters-button { padding: 0 22px; min-height: 56px; border: 1.5px solid var(--color-green); border-radius: 6px; background: transparent; color: var(--color-green); font-family: var(--font-body); font-weight: 500; font-size: 0.95rem; white-space: nowrap; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
         .filters-button:hover, .filters-button.active { background: var(--color-green); color: #fff !important; }
+        
         .filters-panel { margin-top: 16px; padding: 24px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
         .filter-section h3 { margin: 0 0 12px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--color-green); }
         .filter-input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: 0.95rem; outline: none; }
@@ -854,36 +1015,61 @@ export default function App() {
         .rc-slider-rail { background: var(--color-border) !important; height: 4px; }
         .rc-slider-track { background: var(--color-green) !important; height: 4px; }
         .rc-slider-handle { width: 18px !important; height: 18px !important; margin-top: -7px !important; border: 2px solid var(--color-green) !important; background: #fff !important; opacity: 1 !important; }
-        .rc-slider-handle:hover, .rc-slider-handle:focus, .rc-slider-handle-dragging { border-color: var(--color-green-dark) !important; box-shadow: 0 0 0 4px rgb(49 86 63 / 25%) !important; }
         .storage-selects { display: flex; gap: 10px; }
         .storage-selects select { flex: 1; padding: 10px 14px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); outline: none; }
-        .storage-selects select:focus { border-color: var(--color-green); }
         .filter-actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--color-border); }
+        
+        /* --- КНОПКИ --- */
         button { border: 0; border-radius: 6px; padding: 10px 18px; background: var(--color-green); color: #fff; font-weight: 500; font-size: 0.95rem; transition: background 0.15s, color 0.15s; }
         button:hover { background: var(--color-green-dark); color: #fff !important; }
         button.secondary { color: var(--color-green); background: transparent; border: 1px solid var(--color-green); }
         button.secondary:hover { background: var(--color-green); color: #fff !important; }
-        .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        .book-card { padding: 24px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; display: grid; grid-template-columns: 140px 1fr; gap: 12px 28px; align-items: start; transition: box-shadow 0.2s, transform 0.2s; }
+
+        /* --- СЕТКА КНИГ (2 КОЛОНКИ) --- */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        
+        .book-card { 
+          padding: 24px; 
+          background: var(--color-surface); 
+          border: 1px solid var(--color-border); 
+          border-radius: 6px; 
+          display: grid; 
+          grid-template-columns: 120px 1fr; /* Уменьшили обложку для 2 колонок */
+          gap: 16px 24px; 
+          align-items: start; 
+          box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+          
+          /* Анимация скролла */
+          opacity: 0;
+          transform: translateY(30px);
+          transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .book-card.visible { opacity: 1; transform: translateY(0); }
         .book-card:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); transform: translateY(-2px); }
+
         .tag { grid-column: 2; grid-row: 1; justify-self: start; margin-bottom: 0; display: inline-block; padding: 3px 10px; border-radius: 2px; background: var(--color-bg); color: var(--color-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-        .cover-wrap { grid-column: 1; grid-row: 2; width: 140px; aspect-ratio: 3 / 4; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+        .cover-wrap { grid-column: 1; grid-row: 2; width: 120px; aspect-ratio: 3 / 4; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
         .cover-image { width: 100%; height: 100%; object-fit: cover; display: block; }
         .cover-placeholder { font-size: 0.8rem; text-align: center; padding: 8px; line-height: 1.4; }
-        .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; align-content: start; }
-        .book-info > h2, .book-info > .card-actions { grid-column: 1 / -1; }
-        .book-info > h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.25; color: var(--color-green); }
+        
+        .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+        .book-info > h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.25; color: var(--color-green); }
         .title-btn { cursor: pointer; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; color: inherit !important; font: inherit !important; text-align: left; }
-        .title-btn:hover { background: transparent !important; color: var(--color-green) !important; }
-        .book-info p { margin: 0; font-size: 0.95rem; line-height: 1.5; color: var(--color-text); }
-        .book-info p strong { display: block; font-weight: 600; color: var(--color-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
-        .card-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--color-border); }
-        .card-actions a { display: inline-flex; align-items: center; padding: 8px 16px; color: var(--color-green); border: 1px solid var(--color-green); border-radius: 6px; text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: background 0.15s, color 0.15s; }
+        .title-btn:hover { background: transparent !important; color: var(--color-green-dark) !important; }
+        .book-info p { margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--color-text); }
+        .book-info p strong { display: block; font-weight: 600; color: var(--color-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+        
+        .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); }
+        .card-actions button, .card-actions a { padding: 6px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; border-radius: 4px; }
+        .card-actions a { color: var(--color-green); border: 1px solid var(--color-green); text-decoration: none; transition: background 0.15s; }
         .card-actions a:hover { background: var(--color-green); color: #fff !important; }
-        .load-more-container { display: flex; justify-content: center; margin-top: 32px; margin-bottom: 16px; }
+
+        .load-more-container { display: flex; justify-content: center; margin-top: 40px; margin-bottom: 16px; }
         .load-more-container button { padding: 12px 32px; font-size: 1rem; min-width: 200px; }
-        .modal-backdrop { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px); }
-        .toc-backdrop { z-index: 10; } /* поверх окна книги */
+
+        /* --- МОДАЛЬНЫЕ ОКНА --- */
+        .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
+        .toc-backdrop { z-index: 110; }
         .modal { width: min(720px, 100%); max-height: 90vh; overflow: auto; padding: 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
         .toc-modal { width: min(640px, 100%); }
         .modal .topbar { padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; }
@@ -903,12 +1089,8 @@ export default function App() {
         .toc-list a { color: var(--color-green); }
         .toc-list a:hover { text-decoration: underline; }
         .toc-page { color: var(--color-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; font-size: 0.9rem; }
-        .site-footer { margin-top: auto; padding-top: 60px; padding-bottom: 40px; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; align-items: center; gap: 24px; }
-        .footer-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px; }
-        .logo-placeholder { width: 140px; height: 70px; background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--color-muted); text-align: center; padding: 8px; }
-        .footer-copyright { margin: 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
-        
-        /* --- ТУМБЛЕР --- */
+
+        /* --- ТУМБЛЕР ПОИСКА --- */
         .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider-round { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
@@ -917,49 +1099,64 @@ export default function App() {
         input:checked + .slider-round:before { transform: translateX(20px); }
         input:disabled + .slider-round { opacity: 0.6; cursor: not-allowed; }
 
+        /* --- ПОДВАЛ --- */
+        .site-footer { margin-top: auto; padding-top: 60px; padding-bottom: 40px; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; align-items: center; gap: 24px; }
+        .footer-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px; }
+        .logo-placeholder { width: 140px; height: 70px; background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--color-muted); text-align: center; padding: 8px; }
+        .footer-copyright { margin: 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
+
+        /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
+        @media (max-width: 900px) {
+          .grid { grid-template-columns: 1fr; }
+          .topbar { flex-wrap: wrap; height: auto; padding: 16px 20px; gap: 12px; }
+          .brand-title { margin: 0; flex: 1 1 100%; order: 2; font-size: 1.2rem; text-align: center; }
+          .theme-toggle-wrap { order: 1; }
+          .menu-link { margin-left: 0; margin-right: 16px; font-size: 0.9rem; order: 3; }
+        }
         @media (max-width: 700px) {
-          .app { padding: 20px 16px 60px; }
-          .topbar { margin-bottom: 24px; padding-bottom: 16px; }
-          .book-card { grid-template-columns: 1fr; gap: 16px; }
-          .tag { grid-column: 1; grid-row: auto; }
+          .app { padding: 0 16px 60px; }
+          .topbar { margin: 0 -16px 24px; padding: 12px 16px; }
+          .book-card { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
+          .tag { grid-column: 1; grid-row: auto; justify-self: start; }
           .cover-wrap { grid-column: 1; grid-row: auto; justify-self: center; width: 140px; }
           .book-info { grid-column: 1; grid-row: auto; width: 100%; }
-          .search-line { flex-direction: row; align-items: stretch; flex-wrap: wrap; gap: 8px; }
-          .search-input { flex: 1 1 100%; min-height: 46px; padding: 0 12px; font-size: 0.9rem; }
-          .search-input::placeholder { font-size: 0.82rem; }
-          .filters-button { min-height: 46px; padding: 0 12px; font-size: 0.82rem; }
-          .modal { padding: 24px; }
+          .search-line { flex-direction: column; align-items: stretch; }
+          .filters-button { width: 100%; }
           .filters-panel { padding: 20px; grid-template-columns: 1fr; }
+          .modal { padding: 24px; }
           .modal-book-layout { grid-template-columns: 1fr; gap: 16px; }
           .modal-cover { width: 140px; justify-self: center; }
-          .footer-logos { gap: 20px; }
-          .logo-placeholder { width: 100px; height: 50px; font-size: 0.7rem; }
         }
       `}</style>
 
+      {/* --- ВЕРХНЕЕ МЕНЮ --- */}
       <header className="topbar">
-        <div className="brand">
-          <h1>Электронная библиотека</h1>
-          <div className="muted">Книжная коллекция дома-музея П. П. Бажова</div>
+        {/* 1. Тумблер темы */}
+        <div className="theme-toggle-wrap" onClick={toggleTheme} title="Переключить тему">
+          {theme === "light" ? (
+            // Иконка Солнца
+            <svg className="theme-icon" viewBox="0 0 24 24">
+              <path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93zM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121zm2.121-14.85l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM23 11v2h-3v-2h3zM4 11v2H1v-2h3z"/>
+            </svg>
+          ) : (
+            // Иконка Луны
+            <svg className="theme-icon" viewBox="0 0 24 24">
+              <path d="M10 7a7 7 0 0 0 12 4.9v.1c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2h.1A6.979 6.979 0 0 0 10 7zm-6 5a8 8 0 0 0 15.062 3.762A9 9 0 0 1 8.238 4.938 7.999 7.999 0 0 0 4 12z"/>
+            </svg>
+          )}
         </div>
-        <button className="burger-btn" onClick={() => setMenuOpen(true)} aria-label="Открыть меню">☰</button>
-      </header>
 
-      {menuOpen && (
-        <>
-          <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />
-          <nav className="side-menu" aria-label="Главное меню">
-            <button className="menu-close" onClick={() => setMenuOpen(false)} aria-label="Закрыть меню">×</button>
-            <button className="menu-item" onClick={() => { setCurrentPage("catalog"); setMenuOpen(false); }}>Каталог</button>
-            <button className="menu-item" onClick={() => { setCurrentPage("about"); setMenuOpen(false); }}>О проекте</button>
-            <button className="menu-item" onClick={() => { setCurrentPage("download"); setMenuOpen(false); }}>Скачать каталог</button>
-            <button className="menu-item" onClick={handleSurprise}>Удивите меня</button>
-            <button className="menu-item" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-              {theme === "light" ? "Тёмная тема" : "Светлая тема"}
-            </button>
-          </nav>
-        </>
-      )}
+        {/* 2. Название */}
+        <h1 className="brand-title" onClick={() => { setCurrentPage("catalog"); window.scrollTo(0,0); }}>
+          Электронная библиотека Павла Бажова
+        </h1>
+
+        {/* 3. Каталог (скачивание) */}
+        <span className="menu-link" onClick={handleDownloadCsv}>Каталог</span>
+
+        {/* 4. О проекте */}
+        <span className="menu-link" onClick={() => { setCurrentPage("about"); window.scrollTo(0,0); }}>О проекте</span>
+      </header>
 
       <div style={{ flex: 1 }}>
         {currentPage === "about" && (
@@ -972,38 +1169,14 @@ export default function App() {
           </section>
         )}
 
-        {currentPage === "download" && (
-          <section className="panel">
-            <h1 className="page-title">Скачать каталог</h1>
-            <div className="page-content">
-              <p>Вы можете сохранить полный каталог книг в формате CSV. Файл откроется в Excel или любой программе для работы с таблицами.</p>
-              <p>В каталог включены все данные: ID, название, авторы, год, издательство, категории, жанры, аннотация, место хранения и ссылка на PDF-файл.</p>
-              <button className="secondary" style={{ marginTop: 12 }} onClick={handleDownloadCsv}>
-                Скачать каталог (CSV)
-              </button>
-            </div>
-          </section>
-        )}
-
         {currentPage === "catalog" && (
           <>
-            <section className="panel">
-              <strong>Каталог для посетителей</strong>
-              <p className="muted">Используйте поиск по библиографическим данным или откройте фильтры, чтобы уточнить категорию, жанр и год издания.</p>
-            </section>
-
             <section className="search-area" aria-label="Поиск и фильтры">
-                            <div className="search-line">
-                {/* Общий контейнер для инпута и тумблера */}
+              <div className="search-line">
                 <div style={{ 
-                  display: "flex", 
-                  alignItems: "center", 
-                  flex: "1 1 320px", 
-                  background: "var(--color-surface)", 
-                  border: "1.5px solid var(--color-border)", 
-                  borderRadius: "6px", 
-                  paddingRight: "12px",
-                  transition: "border-color 0.15s, box-shadow 0.15s"
+                  display: "flex", alignItems: "center", flex: "1 1 320px", 
+                  background: "var(--color-surface)", border: "1.5px solid var(--color-border)", 
+                  borderRadius: "6px", paddingRight: "12px", transition: "border-color 0.15s, box-shadow 0.15s"
                 }}
                 onFocus={(e) => {
                   e.currentTarget.style.borderColor = "var(--color-green)";
@@ -1023,7 +1196,6 @@ export default function App() {
                     aria-label="Поиск по каталогу"
                   />
                   
-                  {/* Тумблер внутри прямоугольника */}
                   <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
                     <label className="switch" style={{ margin: 0 }}>
                       <input 
@@ -1153,64 +1325,27 @@ export default function App() {
               )}
             </section>
 
-            <p className="muted">Найдено книг: {visibleBooks.length}</p>
+            <p className="muted" style={{ marginBottom: 20 }}>Найдено книг: {visibleBooks.length}</p>
 
             {visibleBooks.length === 0 ? (
               <section className="panel">По вашему запросу ничего не найдено.</section>
             ) : (
               <>
                 <section className="grid">
-                  {visibleBooks.slice(0, visibleCount).map((book: Book) => {
-                    const fileUrl = getPdfUrl(book);
-                    const rackName = getRackName(book.rack);
-                    const hasToc = !!(book.toc && book.toc.length > 0);
-                    return (
-                      <article className="book-card" key={book.id}>
-                        <span className="tag">{(book.categories || []).join(", ") || "Без категории"}</span>
-                        {fileUrl && <PdfCover src={fileUrl} coverUrl={book.coverUrl} alt={`Обложка книги «${book.title}»`} />}
-                        <div className="book-info">
-                          <h2>
-                            <button
-                              className="title-btn"
-                              onClick={() => setSelectedBook(book)}
-                              type="button"
-                            >
-                              {book.title}
-                            </button>
-                          </h2>
-                          {book.authors.length > 0 && (<p><strong>Автор</strong>{book.authors.join(", ")}</p>)}
-                          {book.year && (<p><strong>Год издания</strong>{book.year}</p>)}
-                          {book.publisher && (<p><strong>Издательство</strong>{book.publisher}</p>)}
-
-                          {(book.rack || book.shelf) && (
-                            <p><strong>Место хранения</strong>{rackName}, полка № {book.shelf || "—"}</p>
-                          )}
-
-                          <div className="card-actions">
-                            <button className="secondary" onClick={() => setSelectedBook(book)}>Подробнее</button>
-                            {hasToc && (
-                              <button className="secondary" onClick={() => setTocBook(book)}>Оглавление</button>
-                            )}
-                            {fileUrl && (
-                              <a
-                                href={fileUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                onClick={(e) => { e.preventDefault(); handleDownloadPdf(book); }}
-                              >
-                                Скачать PDF
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
+                  {visibleBooks.slice(0, visibleCount).map((book: Book) => (
+                    <AnimatedBookCard 
+                      key={book.id} 
+                      book={book} 
+                      onOpen={() => setSelectedBook(book)}
+                      onToc={() => setTocBook(book)}
+                      onDownload={(e) => handleDownloadPdf(book, e)}
+                    />
+                  ))}
                 </section>
 
                 {visibleCount < visibleBooks.length && (
                   <div className="load-more-container">
-                    <button type="button" className="secondary" onClick={() => setVisibleCount((prev) => prev + 10)}>
+                    <button type="button" className="secondary" onClick={() => setVisibleCount((prev) => prev + 20)}>
                       Показать еще
                     </button>
                   </div>
