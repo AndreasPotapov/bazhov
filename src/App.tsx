@@ -1090,7 +1090,7 @@ export default function App() {
             border: 1px solid var(--color-border);
             padding: 2px 8px;
             border-radius: 4px;
-            font-size: 0.75rem;
+            font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.15s, color 0.15s;
@@ -1118,7 +1118,7 @@ export default function App() {
           .book-info > h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.25; color: var(--color-green); }
           .title-btn { cursor: pointer; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; color: inherit !important; font: inherit !important; text-align: left; }
           .title-btn:hover { background: transparent !important; color: var(--color-green-dark) !important; }
-          .book-info p { margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--color-text); }
+          .book-info p { margin: 0; font-size: 1.025rem; line-height: 1.4; color: var(--color-text); }
           .book-info p strong { display: block; font-weight: 600; color: var(--color-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
           
           .card-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); width: 100%; }
@@ -1208,7 +1208,7 @@ export default function App() {
             }
             .menu-link { 
               margin: 0; 
-              font-size: 0.9rem; 
+              font-size: 1.25rem; 
             }
           }
 
