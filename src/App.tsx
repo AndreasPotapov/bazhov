@@ -365,6 +365,31 @@ function bookStems(book: Book): string[] {
 }
 
 function matchesSearch(book: Book, query: string): boolean {
+  const cleanQuery = query.trim().toLowerCase();
+  if (!cleanQuery) return true;
+
+  // 1. Собираем "сырой" текст книги (без стемминга) для поиска инициалов
+  const rawBookText = [
+    book.title,
+    ...book.authors,
+    book.publisher,
+    ...(book.categories || []),
+    ...(book.genres || []),
+    book.annotation,
+    book.inventoryNumber,
+    book.year?.toString(),
+    book.rack,
+    book.shelf,
+  ].filter(Boolean).join(" ").toLowerCase();
+
+  // 2. Прямой поиск: разбиваем запрос на слова и проверяем их наличие
+  const queryWords = cleanQuery.split(/[^a-zа-яё0-9]+/i).filter(Boolean);
+  if (queryWords.length > 0) {
+    const rawMatches = queryWords.every(word => rawBookText.includes(word));
+    if (rawMatches) return true;
+  }
+
+  // 3. Если прямой поиск не сработал — используем стемминг
   const queryStems = stemText(query);
   if (queryStems.length === 0) return true;
   const bookStemList = bookStems(book);
