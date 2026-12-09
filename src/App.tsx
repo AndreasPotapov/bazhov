@@ -655,7 +655,7 @@ export default function App() {
         const index = MiniSearch.loadJSON(jsonString, {
           fields: ["text"],
           storeFields: ["text"],
-          searchOptions: { boost: { text: 2 }, fuzzy: 0.2, prefix: true }
+          searchOptions: { boost: { text: 2 }, fuzzy: 0.2, prefix: true, combineWith: "AND" }
         });
         setSearchIndex(index);
       } catch (e) {
