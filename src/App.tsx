@@ -617,15 +617,25 @@ export default function App() {
   });
 
   const [isAppLoading, setIsAppLoading] = useState(true);
-
+  const [loadingStage, setLoadingStage] = useState(0);
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsAppLoading(false), 1200);
-    return () => clearTimeout(timer);
+    useEffect(() => {
+    // Ждем 1 секунду, показываем текст
+    const timer1 = setTimeout(() => setLoadingStage(1), 1000);
+    // Еще через 0.6 сек текст уезжает, начинаем убирать фон
+    const timer2 = setTimeout(() => setLoadingStage(2), 1600);
+    // Еще через 0.6 сек полностью удаляем экран из DOM
+    const timer3 = setTimeout(() => setIsAppLoading(false), 2200);
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+    };
   }, []);
 
   useEffect(() => {
@@ -829,8 +839,8 @@ export default function App() {
     <main className={`app ${isAppLoading ? "is-loading" : ""}`}>
       
       {/* Экран загрузки */}
-      {isAppLoading && (
-        <div className="loading-screen">
+            {isAppLoading && (
+        <div className={`loading-screen stage-${loadingStage}`}>
           <h1 className="loading-text">Загрузка...</h1>
         </div>
       )}
@@ -892,36 +902,41 @@ export default function App() {
         }
         .app.is-loading { opacity: 0; }
         
-        /* --- ЭКРАН ЗАГРУЗКИ --- */
+                /* --- ЭКРАН ЗАГРУЗКИ --- */
         .loading-screen {
           position: fixed;
-          inset: 0;
-          background: #31563f; /* Жестко задаем зеленый цвет, чтобы он не менялся от темы */
-          color: #ffffff;
-          z-index: 9999;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: #31563f; /* Принудительно зеленый фон */
+          z-index: 99999; /* Поверх всего */
           display: flex;
           align-items: center;
           justify-content: center;
-          animation: fadeOutScreen 0.5s ease-in-out 1s forwards; 
+          transition: opacity 0.6s ease-in-out;
         }
+
         .loading-text {
           font-family: var(--font-display);
           font-size: 3rem;
-          color: #ffffff;
+          color: #ffffff; /* Принудительно белый текст */
           margin: 0;
-          animation: textSlideLeft 0.8s cubic-bezier(0.77, 0, 0.175, 1) 0.8s forwards;
-        }
-        
-        @keyframes fadeOutScreen {
-          0% { opacity: 1; visibility: visible; pointer-events: all; }
-          100% { opacity: 0; visibility: hidden; pointer-events: none; }
-        }
-        
-        @keyframes textSlideLeft {
-          0% { transform: translateX(0); opacity: 1; }
-          100% { transform: translateX(-150px); opacity: 0; }
+          transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
+          opacity: 1; /* Всегда видим в начале */
         }
 
+        /* Стадия 1: Текст уезжает влево и растворяется */
+        .loading-screen.stage-1 .loading-text {
+          transform: translateX(-200px);
+          opacity: 0;
+        }
+
+        /* Стадия 2: Фон экрана растворяется */
+        .loading-screen.stage-2 {
+          opacity: 0;
+          pointer-events: none; /* Пропускаем клики сквозь себя */
+        }
         /* --- ВЕРХНЕЕ МЕНЮ (STICKY) --- */
         .topbar { 
           display: flex; 
