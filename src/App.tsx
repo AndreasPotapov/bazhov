@@ -915,14 +915,18 @@ export default function App() {
             font-display: swap;
           }
           @font-face {
-            font-family: "Wremena";
-            src: url("${import.meta.env.BASE_URL}fonts/Wremena Bold.otf") format("opentype");
-            font-weight: 700; font-style: normal; font-display: swap;
+            font-family: "Header"; /* Придумай имя */
+            src: url("${import.meta.env.BASE_URL}fonts/OnestBold.ttf") format("truetype"); 
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
           }
-          @font-face {
-            font-family: "Moniqa";
-            src: url("${import.meta.env.BASE_URL}fonts/Moniqa-SemBdCondHeading.otf") format("opentype");
-            font-weight: 600; font-style: normal; font-display: swap;
+            @font-face {
+            font-family: "Body";
+            src: url("${import.meta.env.BASE_URL}fonts/OnestRegular.ttf") format("truetype");
+            font-weight: 400; 
+            font-style: normal;
+            font-display: swap;
           }
           :root, [data-theme="light"] {
             --color-green: #31563f; --color-green-dark: #254531; --color-green-light: #f0f3ef;
@@ -931,8 +935,8 @@ export default function App() {
             --color-warning: #8a5b00; --color-error: #a12f2f;
             --color-header-bg: #31563f;
             --color-header-text: #ffffff;
-            --font-display: "Wremena", Georgia, "Times New Roman", serif;
-            --font-body: "Cochin", Georgia, system-ui, -apple-system, serif;
+            --font-display: "Header", serif;
+            --font-body: "Body", serif;
             transition: background-color 0.3s ease, color 0.3s ease;
           }
           [data-theme="dark"] {
@@ -1021,7 +1025,7 @@ export default function App() {
             align-items: center; 
             height: 100%; 
             white-space: nowrap;
-            transform: translateY(4px); /* Легкий сдвиг для центрирования */
+            transform: translateY(3px); /* Легкий сдвиг для центрирования */
             overflow: hidden;
             text-overflow: ellipsis;
           }
