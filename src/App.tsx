@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
 import { russian } from "multilingual-stemmer";
@@ -385,7 +385,16 @@ function getPdfUrl(book: Book): string {
 // --- PDF-ОБЛОЖКА ---
 const coverCache = new Map<string, string>();
 
-function PdfCover({ src, coverUrl, alt }: { src: string; coverUrl?: string; alt: string }) {
+function PdfCover({ src, coverUrl, alt, onLoad }: { src: string; coverUrl?: string; alt: string; onLoad?: () => void }) {
+  const onLoadCalledRef = useRef(false);
+
+  const fireOnLoad = useCallback(() => {
+    if (!onLoadCalledRef.current && onLoad) {
+      onLoadCalledRef.current = true;
+      onLoad();
+    }
+  }, [onLoad]);
+
   if (coverUrl) {
     return (
       <div className="cover-wrap">
@@ -394,19 +403,31 @@ function PdfCover({ src, coverUrl, alt }: { src: string; coverUrl?: string; alt:
           src={coverUrl}
           alt={alt}
           loading="lazy"
+          onLoad={fireOnLoad}
           onError={(e) => {
             (e.target as HTMLImageElement).style.display = "none";
+            fireOnLoad();
           }}
         />
       </div>
     );
   }
-  return <PdfRenderCover src={src} alt={alt} />;
+
+  if (!src) {
+    return (
+      <div className="cover-wrap">
+        <div className="cover-placeholder">Нет обложки</div>
+      </div>
+    );
+  }
+
+  return <PdfRenderCover src={src} alt={alt} onLoad={onLoad} />;
 }
 
-function PdfRenderCover({ src, alt }: { src: string; alt: string }) {
+function PdfRenderCover({ src, alt, onLoad }: { src: string; alt: string; onLoad?: () => void }) {
   const [dataUrl, setDataUrl] = useState<string | null>(() => coverCache.get(src) ?? null);
   const [failed, setFailed] = useState(false);
+  const onLoadCalledRef = useRef(false);
 
   useEffect(() => {
     if (dataUrl) return;
@@ -414,28 +435,23 @@ function PdfRenderCover({ src, alt }: { src: string; alt: string }) {
 
     (async () => {
       try {
-        const resolved = src.startsWith("http") || src.startsWith("blob:") || src.startsWith("/")
-          ? src
-          : `${import.meta.env.BASE_URL}${src}`;
-        const pdf = await pdfjsLib.getDocument({
-          url: resolved,
-          wasmUrl: `${import.meta.env.BASE_URL}pdfjs/wasm/`
-        }).promise;
+        const loadingTask = pdfjsLib.getDocument({ url: src });
+        const pdf = await loadingTask.promise;
         const page = await pdf.getPage(1);
-        const viewport = page.getViewport({ scale: 2 });
+        const viewport = page.getViewport({ scale: 1.5 });
         const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("Canvas 2D context недоступен");
         canvas.width = viewport.width;
         canvas.height = viewport.height;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas 2D context unavailable");
+
+        await page.render({ canvasContext: ctx, canvas, viewport }).promise;
         const data = canvas.toDataURL("image/jpeg", 0.85);
         coverCache.set(src, data);
+
         if (!cancelled) setDataUrl(data);
       } catch (e) {
-        console.error("[PdfCover] Ошибка:", e);
+        console.error("[PdfRenderCover] failed to render:", src, e);
         if (!cancelled) setFailed(true);
       }
     })();
@@ -443,33 +459,44 @@ function PdfRenderCover({ src, alt }: { src: string; alt: string }) {
     return () => { cancelled = true; };
   }, [src, dataUrl]);
 
+  useEffect(() => {
+    if ((dataUrl || failed) && !onLoadCalledRef.current && onLoad) {
+      onLoadCalledRef.current = true;
+      onLoad();
+    }
+  }, [dataUrl, failed, onLoad]);
+
+  if (failed) {
+    return (
+      <div className="cover-wrap">
+        <div className="cover-placeholder">Обложка недоступна</div>
+      </div>
+    );
+  }
+
+  if (!dataUrl) {
+    return (
+      <div className="cover-wrap">
+        <div className="cover-placeholder">Загрузка...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="cover-wrap">
-      {dataUrl ? (
-        <img className="cover-image" src={dataUrl} alt={alt} />
-      ) : (
-        <span
-          className="cover-placeholder"
-          style={{
-            color: failed ? "var(--color-error)" : "var(--color-muted)",
-            fontWeight: failed ? 600 : 400,
-            fontSize: '0.8rem', textAlign: 'center', padding: '8px', lineHeight: '1.4'
-          }}
-        >
-          {failed ? "Не удалось загрузить обложку" : "Загрузка обложки…"}
-        </span>
-      )}
+      <img className="cover-image" src={dataUrl} alt={alt} />
     </div>
   );
 }
 
 // --- КАРТОЧКА С АНИМАЦИЕЙ СКРОЛЛА ---
-function AnimatedBookCard({ book, onOpen, onToc, onDownload, onTagClick }: {
+function AnimatedBookCard({ book, onOpen, onToc, onDownload, onTagClick, onCoverLoaded }: {
   book: Book;
   onOpen: () => void;
   onToc: () => void;
   onDownload: (e: React.MouseEvent) => void;
   onTagClick: (type: "cat" | "gen", value: string) => void;
+  onCoverLoaded?: (id: string) => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -488,9 +515,14 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload, onTagClick }: {
     return () => observer.disconnect();
   }, []);
 
+  const handleCoverLoad = useCallback(() => {
+    onCoverLoaded?.(book.id);
+  }, [onCoverLoaded, book.id]);
+
   const fileUrl = getPdfUrl(book);
   const rackName = RACK_NAMES[book.rack || ""] || "—";
   const hasToc = !!(book.toc && book.toc.length > 0);
+  const hasCover = Boolean(fileUrl || book.coverUrl);
 
   return (
     <article className={`book-card ${isVisible ? "visible" : ""}`} ref={ref}>
@@ -513,15 +545,22 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload, onTagClick }: {
         )}
       </div>
 
-      {fileUrl && <PdfCover src={fileUrl} coverUrl={book.coverUrl} alt={`Обложка книги «${book.title}»`} />}
-      
+      {hasCover && (
+        <PdfCover
+          src={fileUrl}
+          coverUrl={book.coverUrl}
+          alt={`Обложка книги «${book.title}»`}
+          onLoad={handleCoverLoad}
+        />
+      )}
+
       <div className="book-info">
         <h2>
           <button className="title-btn" onClick={onOpen} type="button">
             {book.title}
           </button>
         </h2>
-        
+
         <div className="book-meta-grid">
           {book.authors.length > 0 && (<p><strong>Автор</strong>{book.authors.join(", ")}</p>)}
           {book.year && (<p><strong>Год издания</strong>{book.year}</p>)}
@@ -612,8 +651,8 @@ export default function App() {
   const [filterShelf, setFilterShelf] = useState("");
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [tocBook, setTocBook] = useState<Book | null>(null);
-  
-  const [visibleCount, setVisibleCount] = useState(20); 
+
+  const [visibleCount, setVisibleCount] = useState(20);
   const [currentPage, setCurrentPage] = useState<"catalog" | "about" | "catalog-download">("catalog");
 
   const [fullTextEnabled, setFullTextEnabled] = useState(false);
@@ -628,24 +667,56 @@ export default function App() {
     return t;
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // --- ЗАГРУЗОЧНЫЙ ЭКРАН ---
   const [isAppLoading, setIsAppLoading] = useState(true);
-  const [loadingStage, setLoadingStage] = useState(0); 
+  const [loadingStage, setLoadingStage] = useState(0); // 0 — текст, 1 — уезжает, 2 — исчезает
+  const [loadedCoverIds, setLoadedCoverIds] = useState<Set<string>>(() => new Set());
+  const [hasStartedExit, setHasStartedExit] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  useEffect(() => {
-    const timer1 = setTimeout(() => setLoadingStage(1), 1000);
-    const timer2 = setTimeout(() => setLoadingStage(2), 1600);
-    const timer3 = setTimeout(() => setIsAppLoading(false), 2200);
-    return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      clearTimeout(timer3);
-    };
+  // Учитываем уникальные обложки (повторные вызовы игнорируются)
+  const handleCoverLoaded = useCallback((bookId: string) => {
+    setLoadedCoverIds(prev => {
+      if (prev.has(bookId)) return prev;
+      const next = new Set(prev);
+      next.add(bookId);
+      return next;
+    });
   }, []);
+
+  // Триггер выхода: минимум 3 обложки загружены
+  useEffect(() => {
+    if (!isAppLoading || hasStartedExit) return;
+    if (loadedCoverIds.size >= 3) {
+      setHasStartedExit(true);
+    }
+  }, [loadedCoverIds, isAppLoading, hasStartedExit]);
+
+  // Страховка: 5 секунд с момента монтирования
+  useEffect(() => {
+    const fallbackTimer = setTimeout(() => {
+      setHasStartedExit(true);
+    }, 5000);
+    return () => clearTimeout(fallbackTimer);
+  }, []);
+
+  // Сама анимация выхода, запускается ровно один раз
+  useEffect(() => {
+    if (!hasStartedExit) return;
+    const t1 = setTimeout(() => setLoadingStage(1), 400);
+    const t2 = setTimeout(() => setLoadingStage(2), 1000);
+    const t3 = setTimeout(() => setIsAppLoading(false), 1600);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+  }, [hasStartedExit]);
 
   useEffect(() => {
     setVisibleCount(20);
@@ -679,14 +750,14 @@ export default function App() {
       try {
         const response = await fetch("https://storage.yandexcloud.net/bazhov-library-files/search/index.json.gz");
         if (!response.ok) throw new Error("Ошибка загрузки индекса");
-        
+
         const contentLength = response.headers.get("Content-Length");
         const total = contentLength ? parseInt(contentLength, 10) : 0;
-        
+
         const reader = response.body?.getReader();
         let loaded = 0;
         const chunks: Uint8Array[] = [];
-        
+
         if (reader) {
           while (true) {
             const { done, value } = await reader.read();
@@ -698,7 +769,7 @@ export default function App() {
             }
           }
         }
-        
+
         const compressedData = new Uint8Array(loaded);
         let offset = 0;
         for (const chunk of chunks) {
@@ -707,7 +778,7 @@ export default function App() {
         }
 
         setIndexProgress(100);
-        
+
         const ds = new DecompressionStream("gzip");
         const decompressedStream = new Blob([compressedData]).stream().pipeThrough(ds);
         const jsonString = await new Response(decompressedStream).text();
@@ -873,7 +944,7 @@ export default function App() {
   return (
     <>
       {isAppLoading && (
-        <div 
+        <div
           style={{
             position: "fixed",
             top: 0,
@@ -891,15 +962,18 @@ export default function App() {
             pointerEvents: loadingStage === 2 ? "none" : "all"
           }}
         >
-          <h1 
+          <h1
             className="loading-text"
             style={{
-              transform: loadingStage >= 1 ? "translateY(-200px)" : "translateY(0)",              
+              transform: loadingStage >= 1 ? "translateY(-200px)" : "translateY(0)",
               opacity: loadingStage >= 1 ? 0 : 1,
               transition: "transform 0.6s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease"
             }}
-          >
-            Загрузка...
+            >
+            Загрузка
+            <span className="loading-dot">.</span>
+            <span className="loading-dot">.</span>
+            <span className="loading-dot loading-dot--blink">.</span>
           </h1>
         </div>
       )}
@@ -915,13 +989,13 @@ export default function App() {
             font-display: swap;
           }
           @font-face {
-            font-family: "Header"; /* Придумай имя */
+            font-family: "Header";
             src: url("${import.meta.env.BASE_URL}fonts/Gros_Ventre_Bold.ttf") format("truetype"); 
             font-weight: 700;
             font-style: normal;
             font-display: swap;
           }
-            @font-face {
+          @font-face {
             font-family: "Body";
             src: url("${import.meta.env.BASE_URL}fonts/OnestRegular.ttf") format("truetype");
             font-weight: 400; 
@@ -961,7 +1035,6 @@ export default function App() {
             transition: background-color 0.3s ease, color 0.3s ease;
           }
           
-          /* --- ЭКРАН ЗАГРУЗКИ --- */
           .loading-text {
             font-family: "RMSSans";
             font-size: 8rem;
@@ -969,7 +1042,20 @@ export default function App() {
             margin: 0;
           }
 
-          /* --- ГЛАВНЫЙ КОНТЕЙНЕР --- */
+          .loading-dot {
+            display: inline-block;
+            margin-left: 0.02em;
+          }
+
+          .loading-dot--blink {
+            animation: loadingDotBlink 1s steps(1, end) infinite;
+          }
+
+          @keyframes loadingDotBlink {
+            0%, 50%   { opacity: 1; }
+            50.01%, 100% { opacity: 0; }
+          }
+
           .app { 
             width: 100%; 
             max-width: 1600px; 
@@ -983,7 +1069,6 @@ export default function App() {
           }
           .app.is-loading { opacity: 0; }
           
-          /* --- ВЕРХНЕЕ МЕНЮ (STICKY) --- */
           .topbar { 
             display: flex; 
             align-items: center; 
@@ -999,7 +1084,7 @@ export default function App() {
             transition: background 0.3s;
           }
           
-            .menu-link {
+          .menu-link {
             color: var(--color-header-text);
             text-decoration: none;
             font-size: 1.2rem;
@@ -1010,19 +1095,15 @@ export default function App() {
             transition: opacity 0.2s;
             margin-left: 24px;
             white-space: nowrap;
-            
-           
             display: inline-flex;
             align-items: center;
             height: 100%; 
             line-height: 1; 
-            
-            /* Ручная подстройка (меняй 0px на 2px, 4px, -2px) */
             padding-top: 8px; 
           }
           .menu-link:hover { opacity: 1; }
 
-            .brand-title {
+          .brand-title {
             font-family: "RMSSans", serif; 
             font-size: 2.8rem; 
             font-weight: 700;
@@ -1034,15 +1115,13 @@ export default function App() {
             align-items: center; 
             height: 100%; 
             white-space: nowrap;
-            transform: translateY(5px); /* Легкий сдвиг для центрирования */
+            transform: translateY(5px);
             overflow: hidden;
             text-overflow: ellipsis;
           }
 
-          /* Прячем мобильный текст на десктопе */
           .title-mobile { display: none; }
 
-          /* --- ТУМБЛЕР ТЕМЫ В МЕНЮ --- */
           .theme-toggle-wrap {
             display: flex;
             align-items: center;
@@ -1057,7 +1136,6 @@ export default function App() {
           .theme-toggle-wrap:hover { background: rgba(255, 255, 255, 0.2); }
           .theme-icon { width: 22px; height: 22px; fill: var(--color-header-text); }
 
-          /* --- ПАНЕЛЬ И ПОИСК --- */
           .panel { padding: 24px; margin: 0 0 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; }
           .page-title { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; color: var(--color-green); margin: 0 0 20px; }
           .page-content p { font-size: 1.1rem; line-height: 1.7; color: var(--color-text); margin: 0 0 16px; max-width: 800px; }
@@ -1083,13 +1161,11 @@ export default function App() {
           .storage-selects select { flex: 1; padding: 10px 14px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); outline: none; }
           .filter-actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--color-border); }
           
-          /* --- КНОПКИ --- */
           button { border: 0; border-radius: 6px; padding: 10px 18px; background: var(--color-green); color: #fff; font-weight: 500; font-size: 0.95rem; transition: background 0.15s, color 0.15s; }
           button:hover { background: var(--color-green-dark); color: #fff !important; }
           button.secondary { color: var(--color-green); background: transparent; border: 1px solid var(--color-green); }
           button.secondary:hover { background: var(--color-green); color: #fff !important; }
 
-          /* --- СЕТКА КНИГ (2 КОЛОНКИ) --- */
           .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
           
           .book-card { 
@@ -1102,7 +1178,6 @@ export default function App() {
             gap: 16px 24px; 
             align-items: start; 
             box-shadow: 0 2px 12px rgba(0,0,0,0.03);
-            
             opacity: 0;
             transform: translateY(30px);
             transition: opacity 0.6s ease-out, transform 0.6s ease-out;
@@ -1110,7 +1185,6 @@ export default function App() {
           .book-card.visible { opacity: 1; transform: translateY(0); }
           .book-card:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); transform: translateY(-2px); }
 
-          /* Мета-данные (теги категорий и жанров) на карточке */
           .book-meta {
             grid-column: 1 / -1;
             display: flex;
@@ -1140,7 +1214,6 @@ export default function App() {
           
           .book-info { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 10px; }
           
-          /* Сетка для метаданных в 2 колонки */
           .book-meta-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1163,7 +1236,6 @@ export default function App() {
           .load-more-container { display: flex; justify-content: center; margin-top: 40px; margin-bottom: 16px; }
           .load-more-container button { padding: 12px 32px; font-size: 1rem; min-width: 200px; }
 
-          /* --- МОДАЛЬНЫЕ ОКНА --- */
           .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
           .toc-backdrop { z-index: 110; }
           .modal { width: min(720px, 100%); max-height: 90vh; overflow: auto; padding: 32px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); text-align: center; }
@@ -1192,7 +1264,6 @@ export default function App() {
           .toc-list a:hover { text-decoration: underline; }
           .toc-page { color: var(--color-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; font-size: 0.9rem; }
 
-          /* --- ТУМБЛЕР ПОИСКА --- */
           .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
           .switch input { opacity: 0; width: 0; height: 0; }
           .slider-round { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
@@ -1201,9 +1272,7 @@ export default function App() {
           input:checked + .slider-round:before { transform: translateX(20px); }
           input:disabled + .slider-round { opacity: 0.6; cursor: not-allowed; }
 
-          /* --- ПОДВАЛ --- */
           .site-footer { margin-top: auto; padding-top: 60px; padding-bottom: 40px; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; align-items: center; gap: 24px; }
-          .footer-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px; }
           .footer-logos { 
             display: flex; 
             flex-wrap: wrap; 
@@ -1212,21 +1281,19 @@ export default function App() {
             gap: 40px; 
           }
 
-          /* Новый класс для картинок */
           .footer-logo {
-            height: 60px;        /* Задаем высоту. Если логотипы разной высоты, они выровняются */
-            width: auto;         /* Ширина подстроится сама */
-            object-fit: contain; /* Картинка не будет искажаться */
-            opacity: 0.8;        /* Легкая прозрачность для аккуратности */
+            height: 60px;
+            width: auto;
+            object-fit: contain;
+            opacity: 0.8;
             transition: opacity 0.2s;
           }
 
           .footer-logo:hover {
-            opacity: 1;          /* При наведении станут ярче */
+            opacity: 1;
           }
           .footer-copyright { margin: 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
 
-          /* --- ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ МЕНЮ --- */
           .mobile-only { display: none; }
           
           .burger-btn {
@@ -1268,10 +1335,9 @@ export default function App() {
             cursor: pointer; border-bottom: 1px solid var(--color-border);
           }
 
-          /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
           @media (max-width: 900px) {
             .loading-text {
-              font-size: 4rem; /* Уменьшенный текст загрузки */
+              font-size: 4rem;
             }
 
             .grid { grid-template-columns: 1fr; }
@@ -1288,17 +1354,16 @@ export default function App() {
             .theme-toggle-wrap { order: 1; margin: 0; }
             .theme-icon { width: 20px; height: 20px; }
             
-              .brand-title { 
+            .brand-title { 
               order: 2; 
               flex: 1; 
               text-align: center; 
-              font-size: 1.1rem; /* Размер заголовка на мобильном */
+              font-size: 1.1rem;
               margin: 0;
               padding: 0 8px;
               transform: translateY(1px);
             }
 
-            /* Меняем текст на мобильном */
             .title-desktop { display: none; }
             .title-mobile { display: inline; }
             
@@ -1323,7 +1388,7 @@ export default function App() {
             .modal-book-layout { grid-template-columns: 1fr; gap: 16px; }
             .modal-cover { width: 140px; justify-self: center; }
             .footer-logo {
-             height: 40px; /* Чуть меньше на телефонах */
+              height: 40px;
             }
           }
         `}</style>
@@ -1565,6 +1630,7 @@ export default function App() {
                         onToc={() => setTocBook(book)}
                         onDownload={(e) => handleDownloadPdf(book, e)}
                         onTagClick={handleTagClick}
+                        onCoverLoaded={handleCoverLoaded}
                       />
                     ))}
                   </section>
@@ -1612,9 +1678,13 @@ export default function App() {
               </div>
 
               <div className="modal-book-layout">
-                {getPdfUrl(selectedBook) && (
+                {(getPdfUrl(selectedBook) || selectedBook.coverUrl) && (
                   <div className="modal-cover">
-                    <PdfCover src={getPdfUrl(selectedBook)} coverUrl={selectedBook.coverUrl} alt={`Обложка книги «${selectedBook.title}»`} />
+                    <PdfCover
+                      src={getPdfUrl(selectedBook)}
+                      coverUrl={selectedBook.coverUrl}
+                      alt={`Обложка книги «${selectedBook.title}»`}
+                    />
                   </div>
                 )}
                 <div className="modal-book-main">
