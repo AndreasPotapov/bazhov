@@ -627,7 +627,7 @@ export default function App() {
     if (typeof document !== "undefined") document.documentElement.setAttribute("data-theme", t);
     return t;
   });
-
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAppLoading, setIsAppLoading] = useState(true);
   const [loadingStage, setLoadingStage] = useState(0); 
 
@@ -893,11 +893,11 @@ export default function App() {
         >
           <h1 
             style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "3rem",
+              fontFamily: "RMSSans",
+              fontSize: "8rem",
               color: "#ffffff",
               margin: 0,
-              transform: loadingStage >= 1 ? "translateX(-200px)" : "translateX(0)",
+              transform: loadingStage >= 1 ? "translateY(-200px)" : "translateY(0)",              
               opacity: loadingStage >= 1 ? 0 : 1,
               transition: "transform 0.6s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease"
             }}
@@ -909,6 +909,13 @@ export default function App() {
 
       <main className={`app ${isAppLoading ? "is-loading" : ""}`}>
         <style>{`
+          
+          @font-face {
+            font-family: "rmssans";
+            src: url("${import.meta.env.BASE_URL}fonts/RMSSans.otf") format("opentype");
+            font-weight: normal; 
+            font-style: normal; 
+            font-display: swap;}
           @font-face {
             font-family: "Wremena";
             src: url("${import.meta.env.BASE_URL}fonts/Wremena Bold.otf") format("opentype");
@@ -931,7 +938,9 @@ export default function App() {
             transition: background-color 0.3s ease, color 0.3s ease;
           }
           [data-theme="dark"] {
-            --color-green: #4a7a5e; --color-green-dark: #31563f; --color-green-light: #2a3a30;
+            --color-green: #8cbfa3; /* Светло-зеленый пастельный цвет */
+            --color-green-dark: #4a7a5e; /* Оставляем темнее для ховеров */
+            --color-green-light: #2a3a30; 
             --color-bg: #1e1e1e; --color-surface: #2a2826; --color-text: #edece8;
             --color-muted: #a8a5a0; --color-border: #3a3836; --color-danger: #d35f5f;
             --color-warning: #e0a04a; --color-error: #e78080;
@@ -1003,7 +1012,11 @@ export default function App() {
             cursor: pointer;
             margin: 0 40px;
             flex: 1;
+            display: flex;
+            align-items: center; 
+            height: 100%; 
             white-space: nowrap;
+            transform: translateY(4px); 
             overflow: hidden;
             text-overflow: ellipsis;
           }
@@ -1173,24 +1186,107 @@ export default function App() {
           .logo-placeholder { width: 140px; height: 70px; background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--color-muted); text-align: center; padding: 8px; }
           .footer-copyright { margin: 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
 
+                    /* --- ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ МЕНЮ --- */
+          .mobile-only { display: none; }
+          
+          .burger-btn {
+            background: transparent;
+            color: var(--color-header-text);
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 0 8px;
+          }
+
+          .menu-backdrop {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000;
+            backdrop-filter: blur(2px);
+          }
+
+          .side-menu {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 280px; max-width: 80vw;
+            background: var(--color-surface); z-index: 1001; padding: 24px;
+            display: flex; flex-direction: column; gap: 8px;
+            box-shadow: -4px 0 24px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease-out;
+          }
+
+          @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+          }
+
+          .menu-close {
+            align-self: flex-end; background: transparent; color: var(--color-text);
+            border: none; font-size: 1.8rem; padding: 0; margin-bottom: 12px; cursor: pointer;
+          }
+
+          .menu-item {
+            background: transparent; color: var(--color-text);
+            border: none; text-align: left; padding: 12px 0;
+            font-size: 1.1rem; font-family: var(--font-body); font-weight: 500;
+            cursor: pointer; border-bottom: 1px solid var(--color-border);
+          }
+
           /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
           @media (max-width: 900px) {
             .grid { grid-template-columns: 1fr; }
             
             .topbar { 
-              flex-wrap: wrap; 
-              height: auto; 
-              padding: 12px 16px; 
-              gap: 12px; 
-              justify-content: center;
+              flex-wrap: nowrap; /* Строго в одну линию */
+              height: 60px;
+              padding: 0 16px; 
+              gap: 0; 
+              justify-content: space-between;
+              margin: 0 -16px 20px;
             }
+            
+            .theme-toggle-wrap { order: 1; margin: 0; }
+            .theme-icon { width: 20px; height: 20px; }
+            
             .brand-title { 
-              order: 1; 
-              flex: 1 1 100%; 
+              order: 2; 
+              flex: 1; 
               text-align: center; 
               font-size: 1.2rem; 
               margin: 0;
+              padding: 0 8px;
             }
+            
+            /* Скрываем десктопное меню, показываем бургер */
+            .desktop-menu { display: none; }
+            .mobile-only { display: block; order: 3; margin: 0; }
+          }
+
+          @media (max-width: 700px) {
+            .app { padding: 0 16px 60px; }
+            
+            .search-line { flex-direction: column; align-items: stretch; gap: 12px; }
+            .search-input-wrapper { width: 100% !important; flex: none !important; }
+            .filters-button { width: 100%; }
+
+            .book-card { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
+            .cover-wrap { grid-column: 1; grid-row: auto; justify-self: center; width: 140px; }
+            .book-info { grid-column: 1; grid-row: auto; width: 100%; }
+            .book-meta-grid { grid-template-columns: 1fr; }
+            
+            .filters-panel { padding: 20px; grid-template-columns: 1fr; }
+            .modal { padding: 24px; }
+            .modal-book-layout { grid-template-columns: 1fr; gap: 16px; }
+            .modal-cover { width: 140px; justify-self: center; }
+          }
+            
+            /* ЦЕНТРИРОВАНИЕ И СБРОС ОТСТУПОВ */
+            display: flex;
+            align-items: center;
+            margin: 0;          /* Убираем встроенные отступы h1 */
+            line-height: 1;     /* Убираем лишнюю высоту строки, из-за которой текст уезжает вверх */
+            height: 100%;       /* Растягиваем на всю высоту панели */
+            
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
             .theme-toggle-wrap { 
               order: 2; 
               width: 36px;
@@ -1239,7 +1335,7 @@ export default function App() {
           }
         `}</style>
 
-        <header className="topbar">
+                <header className="topbar">
           <div className="theme-toggle-wrap" onClick={toggleTheme} title="Переключить тему">
             {theme === "light" ? (
               <svg className="theme-icon" viewBox="0 0 24 24">
@@ -1256,12 +1352,32 @@ export default function App() {
             Электронная библиотека Павла Бажова
           </h1>
 
-          <div className="menu-links-wrap">
+          {/* Десктопные ссылки */}
+          <div className="menu-links-wrap desktop-menu">
             <span className="menu-link" onClick={() => { setCurrentPage("catalog-download"); window.scrollTo(0,0); }}>Каталог</span>
             <span className="menu-link" onClick={() => { setCurrentPage("about"); window.scrollTo(0,0); }}>О проекте</span>
             <span className="menu-link" onClick={handleRandomBook}>Случайная</span>
           </div>
+
+          {/* Мобильный бургер */}
+          <button className="burger-btn mobile-only" onClick={() => setMobileMenuOpen(true)}>
+            ☰
+          </button>
         </header>
+
+        {/* Мобильное выпадающее меню */}
+        {mobileMenuOpen && (
+          <>
+            <div className="menu-backdrop" onClick={() => setMobileMenuOpen(false)} />
+            <nav className="side-menu">
+              <button className="menu-close" onClick={() => setMobileMenuOpen(false)}>×</button>
+              <button className="menu-item" onClick={() => { setCurrentPage("catalog"); setMobileMenuOpen(false); window.scrollTo(0,0); }}>Каталог</button>
+              <button className="menu-item" onClick={() => { setCurrentPage("catalog-download"); setMobileMenuOpen(false); window.scrollTo(0,0); }}>Скачать каталог</button>
+              <button className="menu-item" onClick={() => { setCurrentPage("about"); setMobileMenuOpen(false); window.scrollTo(0,0); }}>О проекте</button>
+              <button className="menu-item" onClick={() => { handleRandomBook(); setMobileMenuOpen(false); }}>Случайная</button>
+            </nav>
+          </>
+        )}
 
         <div style={{ flex: 1 }}>
           {currentPage === "about" && (
@@ -1377,7 +1493,6 @@ export default function App() {
                             allowCross={false}
                           />
                         </div>
-                        <small className="muted">Доступный диапазон: {yearBounds.min}–{yearBounds.max}</small>
                       </div>
                     )}
 
