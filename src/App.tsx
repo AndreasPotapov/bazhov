@@ -959,7 +959,7 @@ export default function App() {
           
           /* --- ЭКРАН ЗАГРУЗКИ --- */
           .loading-text {
-            font-family: "RMSSans", sans-serif;
+            font-family: "RMSSans";
             font-size: 8rem;
             color: #ffffff;
             margin: 0;
@@ -1010,7 +1010,7 @@ export default function App() {
           .menu-link:hover { opacity: 1; }
 
             .brand-title {
-            font-family: "RMSSans", Georgia, "Times New Roman", serif; 
+            font-family: "RMSSans", serif; 
             font-size: 2.2rem; 
             font-weight: 700;
             margin: 0 40px;
@@ -1021,7 +1021,7 @@ export default function App() {
             align-items: center; 
             height: 100%; 
             white-space: nowrap;
-            transform: translateY(2px); /* Легкий сдвиг для центрирования */
+            transform: translateY(4px); /* Легкий сдвиг для центрирования */
             overflow: hidden;
             text-overflow: ellipsis;
           }
@@ -1239,7 +1239,7 @@ export default function App() {
           /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
           @media (max-width: 900px) {
             .loading-text {
-              font-size: 1.5rem; /* Уменьшенный текст загрузки */
+              font-size: 4rem; /* Уменьшенный текст загрузки */
             }
 
             .grid { grid-template-columns: 1fr; }
@@ -1260,7 +1260,7 @@ export default function App() {
               order: 2; 
               flex: 1; 
               text-align: center; 
-              font-size: 1.2rem; /* Размер заголовка на мобильном */
+              font-size: 1.1rem; /* Размер заголовка на мобильном */
               margin: 0;
               padding: 0 8px;
               transform: translateY(1px);
