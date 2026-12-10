@@ -1009,23 +1009,25 @@ export default function App() {
           }
           .menu-link:hover { opacity: 1; }
 
-          .brand-title {
-            font-family: var(--font-display);
-            font-size: 1.4rem;
+            .brand-title {
+            font-family: "RMSSans", Georgia, "Times New Roman", serif; 
+            font-size: 2.2rem; 
             font-weight: 700;
-            margin: 0;
+            margin: 0 40px;
             color: var(--color-header-text);
             cursor: pointer;
-            margin: 0 40px;
             flex: 1;
             display: flex;
             align-items: center; 
             height: 100%; 
             white-space: nowrap;
-            transform: translateY(4px); 
+            transform: translateY(2px); /* Легкий сдвиг для центрирования */
             overflow: hidden;
             text-overflow: ellipsis;
           }
+
+          /* Прячем мобильный текст на десктопе */
+          .title-mobile { display: none; }
 
           /* --- ТУМБЛЕР ТЕМЫ В МЕНЮ --- */
           .theme-toggle-wrap {
@@ -1254,15 +1256,19 @@ export default function App() {
             .theme-toggle-wrap { order: 1; margin: 0; }
             .theme-icon { width: 20px; height: 20px; }
             
-            .brand-title { 
+              .brand-title { 
               order: 2; 
               flex: 1; 
               text-align: center; 
-              font-size: 1.1rem; /* Настройка размера заголовка на мобильном */
+              font-size: 1.2rem; /* Размер заголовка на мобильном */
               margin: 0;
               padding: 0 8px;
-              transform: translateY(2px); /* Небольшой сдвиг для центрирования */
+              transform: translateY(1px);
             }
+
+            /* Меняем текст на мобильном */
+            .title-desktop { display: none; }
+            .title-mobile { display: inline; }
             
             .desktop-menu { display: none !important; }
             .mobile-only { display: block; order: 3; margin: 0; }
@@ -1301,7 +1307,8 @@ export default function App() {
           </div>
 
           <h1 className="brand-title" onClick={() => { setCurrentPage("catalog"); window.scrollTo(0,0); }}>
-            Электронная библиотека Павла Бажова
+            <span className="title-desktop">Электронная библиотека Павла Бажова</span>
+            <span className="title-mobile">Библиотека Бажова</span>
           </h1>
 
           <div className="menu-links-wrap desktop-menu">
