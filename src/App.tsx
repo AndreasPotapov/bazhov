@@ -1034,7 +1034,7 @@ export default function App() {
             align-items: center; 
             height: 100%; 
             white-space: nowrap;
-            transform: translateY(4px); /* Легкий сдвиг для центрирования */
+            transform: translateY(5px); /* Легкий сдвиг для центрирования */
             overflow: hidden;
             text-overflow: ellipsis;
           }
