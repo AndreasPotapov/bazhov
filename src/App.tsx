@@ -673,7 +673,7 @@ export default function App() {
   const [loadingStage, setLoadingStage] = useState(0); // 0 — текст, 1 — уезжает, 2 — исчезает
   const [loadedCoverIds, setLoadedCoverIds] = useState<Set<string>>(() => new Set());
   const [hasStartedExit, setHasStartedExit] = useState(false);
-
+  const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
@@ -691,11 +691,11 @@ export default function App() {
 
   // Триггер выхода: минимум 3 обложки загружены
   useEffect(() => {
-    if (!isAppLoading || hasStartedExit) return;
-    if (loadedCoverIds.size >= 3) {
-      setHasStartedExit(true);
-    }
-  }, [loadedCoverIds, isAppLoading, hasStartedExit]);
+  if (!isAppLoading || hasStartedExit) return;
+  if (loadedCoverIds.size >= 3 && fontsReady) {
+    setHasStartedExit(true);
+  }
+}, [loadedCoverIds, fontsReady, isAppLoading, hasStartedExit]);
 
   // Страховка: 5 секунд с момента монтирования
   useEffect(() => {
@@ -717,7 +717,23 @@ export default function App() {
       clearTimeout(t3);
     };
   }, [hasStartedExit]);
+  useEffect(() => {
+    let cancelled = false;
 
+    const fontSpecs = [
+      '400 8rem "RMSSans"',
+      '700 2rem "Header"',
+      '400 1rem "Body"',
+    ];
+
+    Promise.all(fontSpecs.map((spec) => document.fonts.load(spec)))
+      .catch(() => { /* игнорируем — fallback сработает сам */ })
+      .finally(() => {
+        if (!cancelled) setFontsReady(true);
+      });
+
+    return () => { cancelled = true; };
+  }, []);
   useEffect(() => {
     setVisibleCount(20);
   }, [query, selectedCategories, selectedGenres, yearRange, filterAuthor, filterPublisher, filterRack, filterShelf, fullTextEnabled]);
