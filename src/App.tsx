@@ -892,11 +892,8 @@ export default function App() {
           }}
         >
           <h1 
+            className="loading-text"
             style={{
-              fontFamily: "RMSSans",
-              fontSize: "8rem",
-              color: "#ffffff",
-              margin: 0,
               transform: loadingStage >= 1 ? "translateY(-200px)" : "translateY(0)",              
               opacity: loadingStage >= 1 ? 0 : 1,
               transition: "transform 0.6s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease"
@@ -911,11 +908,12 @@ export default function App() {
         <style>{`
           
           @font-face {
-            font-family: "rmssans";
+            font-family: "RMSSans";
             src: url("${import.meta.env.BASE_URL}fonts/RMSSans.otf") format("opentype");
             font-weight: normal; 
             font-style: normal; 
-            font-display: swap;}
+            font-display: swap;
+          }
           @font-face {
             font-family: "Wremena";
             src: url("${import.meta.env.BASE_URL}fonts/Wremena Bold.otf") format("opentype");
@@ -938,8 +936,8 @@ export default function App() {
             transition: background-color 0.3s ease, color 0.3s ease;
           }
           [data-theme="dark"] {
-            --color-green: #8cbfa3; /* Светло-зеленый пастельный цвет */
-            --color-green-dark: #4a7a5e; /* Оставляем темнее для ховеров */
+            --color-green: #8cbfa3; 
+            --color-green-dark: #4a7a5e; 
             --color-green-light: #2a3a30; 
             --color-bg: #1e1e1e; --color-surface: #2a2826; --color-text: #edece8;
             --color-muted: #a8a5a0; --color-border: #3a3836; --color-danger: #d35f5f;
@@ -959,6 +957,14 @@ export default function App() {
             transition: background-color 0.3s ease, color 0.3s ease;
           }
           
+          /* --- ЭКРАН ЗАГРУЗКИ --- */
+          .loading-text {
+            font-family: "RMSSans", sans-serif;
+            font-size: 8rem;
+            color: #ffffff;
+            margin: 0;
+          }
+
           /* --- ГЛАВНЫЙ КОНТЕЙНЕР --- */
           .app { 
             width: 100%; 
@@ -1186,7 +1192,7 @@ export default function App() {
           .logo-placeholder { width: 140px; height: 70px; background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--color-muted); text-align: center; padding: 8px; }
           .footer-copyright { margin: 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
 
-                    /* --- ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ МЕНЮ --- */
+          /* --- ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ МЕНЮ --- */
           .mobile-only { display: none; }
           
           .burger-btn {
@@ -1230,10 +1236,14 @@ export default function App() {
 
           /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
           @media (max-width: 900px) {
+            .loading-text {
+              font-size: 1.5rem; /* Уменьшенный текст загрузки */
+            }
+
             .grid { grid-template-columns: 1fr; }
             
             .topbar { 
-              flex-wrap: nowrap; /* Строго в одну линию */
+              flex-wrap: nowrap;
               height: 60px;
               padding: 0 16px; 
               gap: 0; 
@@ -1248,13 +1258,13 @@ export default function App() {
               order: 2; 
               flex: 1; 
               text-align: center; 
-              font-size: 1.2rem; 
+              font-size: 1.1rem; /* Настройка размера заголовка на мобильном */
               margin: 0;
               padding: 0 8px;
+              transform: translateY(2px); /* Небольшой сдвиг для центрирования */
             }
             
-            /* Скрываем десктопное меню, показываем бургер */
-            .desktop-menu { display: none; }
+            .desktop-menu { display: none !important; }
             .mobile-only { display: block; order: 3; margin: 0; }
           }
 
@@ -1275,67 +1285,9 @@ export default function App() {
             .modal-book-layout { grid-template-columns: 1fr; gap: 16px; }
             .modal-cover { width: 140px; justify-self: center; }
           }
-            
-            /* ЦЕНТРИРОВАНИЕ И СБРОС ОТСТУПОВ */
-            display: flex;
-            align-items: center;
-            margin: 0;          /* Убираем встроенные отступы h1 */
-            line-height: 1;     /* Убираем лишнюю высоту строки, из-за которой текст уезжает вверх */
-            height: 100%;       /* Растягиваем на всю высоту панели */
-            
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-          }
-            .theme-toggle-wrap { 
-              order: 2; 
-              width: 36px;
-              height: 36px;
-            }
-            .theme-icon {
-              width: 18px;
-              height: 18px;
-            }
-            .menu-links-wrap {
-              order: 3;
-              display: flex;
-              gap: 16px;
-              align-items: center;
-            }
-            .menu-link { 
-              margin: 0; 
-              font-size: 1.25rem; 
-            }
-          }
-
-          @media (max-width: 700px) {
-            .app { padding: 0 16px 60px; }
-            .topbar { margin: 0 -16px 24px; padding: 12px 16px; }
-            
-            .search-line { 
-              flex-direction: column; 
-              align-items: stretch; 
-              gap: 12px;
-            }
-            .search-input-wrapper {
-              width: 100% !important;
-              flex: none !important;
-            }
-            .filters-button { width: 100%; }
-
-            .book-card { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
-            .cover-wrap { grid-column: 1; grid-row: auto; justify-self: center; width: 140px; }
-            .book-info { grid-column: 1; grid-row: auto; width: 100%; }
-            .book-meta-grid { grid-template-columns: 1fr; }
-            
-            .filters-panel { padding: 20px; grid-template-columns: 1fr; }
-            .modal { padding: 24px; }
-            .modal-book-layout { grid-template-columns: 1fr; gap: 16px; }
-            .modal-cover { width: 140px; justify-self: center; }
-          }
         `}</style>
 
-                <header className="topbar">
+        <header className="topbar">
           <div className="theme-toggle-wrap" onClick={toggleTheme} title="Переключить тему">
             {theme === "light" ? (
               <svg className="theme-icon" viewBox="0 0 24 24">
@@ -1352,27 +1304,23 @@ export default function App() {
             Электронная библиотека Павла Бажова
           </h1>
 
-          {/* Десктопные ссылки */}
           <div className="menu-links-wrap desktop-menu">
             <span className="menu-link" onClick={() => { setCurrentPage("catalog-download"); window.scrollTo(0,0); }}>Каталог</span>
             <span className="menu-link" onClick={() => { setCurrentPage("about"); window.scrollTo(0,0); }}>О проекте</span>
             <span className="menu-link" onClick={handleRandomBook}>Случайная</span>
           </div>
 
-          {/* Мобильный бургер */}
           <button className="burger-btn mobile-only" onClick={() => setMobileMenuOpen(true)}>
             ☰
           </button>
         </header>
 
-        {/* Мобильное выпадающее меню */}
         {mobileMenuOpen && (
           <>
             <div className="menu-backdrop" onClick={() => setMobileMenuOpen(false)} />
             <nav className="side-menu">
               <button className="menu-close" onClick={() => setMobileMenuOpen(false)}>×</button>
               <button className="menu-item" onClick={() => { setCurrentPage("catalog"); setMobileMenuOpen(false); window.scrollTo(0,0); }}>Каталог</button>
-              <button className="menu-item" onClick={() => { setCurrentPage("catalog-download"); setMobileMenuOpen(false); window.scrollTo(0,0); }}>Скачать каталог</button>
               <button className="menu-item" onClick={() => { setCurrentPage("about"); setMobileMenuOpen(false); window.scrollTo(0,0); }}>О проекте</button>
               <button className="menu-item" onClick={() => { handleRandomBook(); setMobileMenuOpen(false); }}>Случайная</button>
             </nav>
