@@ -1307,8 +1307,8 @@ export default function App() {
           </div>
 
           <h1 className="brand-title" onClick={() => { setCurrentPage("catalog"); window.scrollTo(0,0); }}>
-            <span className="title-desktop">Электронная библиотека Павла Бажова</span>
-            <span className="title-mobile">Библиотека Бажова</span>
+            <span className="title-desktop">Электронная библиотека Павла Петровича Бажова</span>
+            <span className="title-mobile">Электронная библиотека П. П. Бажова</span>
           </h1>
 
           <div className="menu-links-wrap desktop-menu">
