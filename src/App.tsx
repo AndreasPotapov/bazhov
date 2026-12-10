@@ -916,7 +916,7 @@ export default function App() {
           }
           @font-face {
             font-family: "Header"; /* Придумай имя */
-            src: url("${import.meta.env.BASE_URL}fonts/OnestBold.ttf") format("truetype"); 
+            src: url("${import.meta.env.BASE_URL}fonts/Gros_Ventre_Bold.ttf") format("truetype"); 
             font-weight: 700;
             font-style: normal;
             font-display: swap;
@@ -999,23 +999,32 @@ export default function App() {
             transition: background 0.3s;
           }
           
-          .menu-link {
+            .menu-link {
             color: var(--color-header-text);
             text-decoration: none;
-            font-size: 1rem;
-            font-family: var(--font-body);
+            font-size: 1.2rem;
+            font-family: "Header";
             font-weight: 500;
             cursor: pointer;
             opacity: 0.8;
             transition: opacity 0.2s;
             margin-left: 24px;
             white-space: nowrap;
+            
+           
+            display: inline-flex;
+            align-items: center;
+            height: 100%; 
+            line-height: 1; 
+            
+            /* Ручная подстройка (меняй 0px на 2px, 4px, -2px) */
+            padding-top: 8px; 
           }
           .menu-link:hover { opacity: 1; }
 
             .brand-title {
             font-family: "RMSSans", serif; 
-            font-size: 2.2rem; 
+            font-size: 2.8rem; 
             font-weight: 700;
             margin: 0 40px;
             color: var(--color-header-text);
