@@ -984,9 +984,9 @@ export default function App() {
           @font-face {
             font-family: "RMSSans";
             src: url("${import.meta.env.BASE_URL}fonts/RMSSans.otf") format("opentype");
-            font-weight: normal; 
-            font-style: normal; 
-            font-display: swap;
+            font-weight: normal;
+            font-style: normal;
+            font-display: block;
           }
           @font-face {
             font-family: "Header";
