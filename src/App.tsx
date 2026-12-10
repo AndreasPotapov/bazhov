@@ -1204,7 +1204,26 @@ export default function App() {
           /* --- ПОДВАЛ --- */
           .site-footer { margin-top: auto; padding-top: 60px; padding-bottom: 40px; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; align-items: center; gap: 24px; }
           .footer-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px; }
-          .logo-placeholder { width: 140px; height: 70px; background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--color-muted); text-align: center; padding: 8px; }
+          .footer-logos { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 40px; 
+          }
+
+          /* Новый класс для картинок */
+          .footer-logo {
+            height: 60px;        /* Задаем высоту. Если логотипы разной высоты, они выровняются */
+            width: auto;         /* Ширина подстроится сама */
+            object-fit: contain; /* Картинка не будет искажаться */
+            opacity: 0.8;        /* Легкая прозрачность для аккуратности */
+            transition: opacity 0.2s;
+          }
+
+          .footer-logo:hover {
+            opacity: 1;          /* При наведении станут ярче */
+          }
           .footer-copyright { margin: 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
 
           /* --- ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ МЕНЮ --- */
@@ -1303,6 +1322,9 @@ export default function App() {
             .modal { padding: 24px; }
             .modal-book-layout { grid-template-columns: 1fr; gap: 16px; }
             .modal-cover { width: 140px; justify-self: center; }
+            .footer-logo {
+             height: 40px; /* Чуть меньше на телефонах */
+            }
           }
         `}</style>
 
@@ -1562,11 +1584,17 @@ export default function App() {
 
         <footer className="site-footer">
           <div className="footer-logos">
-            <div className="logo-placeholder">Логотип музея</div>
-            <div className="logo-placeholder">Логотип университета</div>
-            <div className="logo-placeholder">Логотип партнёра</div>
+            <a href="https://ompural.ru" target="_blank" rel="noreferrer" className="footer-logo-link">
+              <img src={`${import.meta.env.BASE_URL}logos/logo-museum.png`} alt="Дом-музей П. П. Бажова" className="footer-logo" />
+            </a>              
+            <a href="https://vk.com/shootingboy" target="_blank" rel="noreferrer" className="footer-logo-link">
+              <img src={`${import.meta.env.BASE_URL}logos/logo-partner.png`} alt="Разработчик" className="footer-logo" />
+            </a> 
+            <a href="https://philology-urgi.urfu.ru" target="_blank" rel="noreferrer" className="footer-logo-link">
+              <img src={`${import.meta.env.BASE_URL}logos/logo-university.png`} alt="Университет" className="footer-logo" />
+            </a>          
           </div>
-          <p className="footer-copyright">© Дом-музей П. П. Бажова, 2026</p>
+          <p className="footer-copyright">© Дом-музей П. П. Бажова, 1966—2026</p>
         </footer>
 
         {selectedBook && (
