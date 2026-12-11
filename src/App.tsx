@@ -1174,7 +1174,19 @@ export default function App() {
           .rc-slider-track { background: var(--color-green) !important; height: 4px; }
           .rc-slider-handle { width: 18px !important; height: 18px !important; margin-top: -7px !important; border: 2px solid var(--color-green) !important; background: #fff !important; opacity: 1 !important; }
           .storage-selects { display: flex; gap: 10px; }
-          .storage-selects select { flex: 1; padding: 10px 14px; border: 1.5px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); outline: none; }
+          .storage-selects select {
+            flex: 1;
+            padding: 12px 14px;
+            min-height: 48px;
+            font-size: 1rem;
+            font-family: var(--font-body);
+            border: 1.5px solid var(--color-border);
+            border-radius: 6px;
+            background: var(--color-surface);
+            color: var(--color-text);
+            outline: none;
+          }
+          .storage-selects select:focus { border-color: var(--color-green); }
           .filter-actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--color-border); }
           
           button { border: 0; border-radius: 6px; padding: 10px 18px; background: var(--color-green); color: #fff; font-weight: 500; font-size: 0.95rem; transition: background 0.15s, color 0.15s; }
@@ -1454,13 +1466,15 @@ export default function App() {
           {currentPage === "about" && (
             <section className="panel">
               <h1 className="page-title">О проекте</h1>
-              <div className="page-content">
-                <p>Электронная библиотека Павла Петровича Бажова — первый ресурс, публикующий в открытом доступе полную личную бибоиотеку писателя. 
+              <div className="page-content" style={{ textAlign: "justify" }}>
+                <p>Электронная библиотека Павла Петровича Бажова — первый ресурс, публикующий в открытом доступе полную личную библиотеку писателя. 
                   В коллекции П. П. Бажова насчитывается более 2000 книг: от справочников по арифметике до художественной литературе современников и классиков. 
                   Сайт создан студентами направения «Фундаментальная и прикладная лингвистика» в рамках прохождения производственной практики в доме-музее П. П. Бажова. 
                 </p>
-                <p className="muted">В библиотеке реализован умный поиск с возможностью поиска внутри текста книг. Есть возможность поиска с подключением фильтров: местоположения книги в доме, по автору, по годам, по категории и жанру. Все книги обладают распознаным текстовым слоем (могут быть единичные ошибки распознавания).</p>
-              </div>
+                <p> В библиотеке реализован умный поиск с возможностью поиска внутри текста книг. Есть возможность поиска с подключением фильтров: местоположения книги в доме, по автору, по годам, по категории и жанру.
+                   Все книги обладают распознаным текстовым слоем (могут быть единичные ошибки распознавания).
+                </p>
+                </div>
             </section>
           )}
 
