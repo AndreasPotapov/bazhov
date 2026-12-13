@@ -44,8 +44,9 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0018",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0018.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0018.pdf",
     "published": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0018_cover.jpg",
     "ocrUrl": "",
     "processing": true,
     "toc": []
@@ -70,8 +71,9 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0017",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0017.pdf",
-    "published": true,
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0017.pdf",
+    "published": true,    
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0017_cover.jpg",
     "ocrUrl": "",
     "processing": true,
     "toc": []
@@ -98,8 +100,9 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0016",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0016.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0016.pdf",
     "published": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0016_cover.jpg",
     "ocrUrl": "",
     "processing": true,
     "toc": []
