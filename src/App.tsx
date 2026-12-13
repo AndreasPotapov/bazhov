@@ -382,6 +382,16 @@ function getPdfUrl(book: Book): string {
   return "";
 }
 
+// НОВАЯ ФУНКЦИЯ: Автоматически формирует путь к обложке в S3, если в базе пусто
+function getCoverUrl(book: Book): string {
+  if (book.coverUrl && book.coverUrl.startsWith("http")) return book.coverUrl;
+  if (book.coverUrl) return `${import.meta.env.BASE_URL}${book.coverUrl.replace(/^\//, "")}`;
+  if (book.id) {
+    return `https://storage.yandexcloud.net/bazhov-library-files/books/${book.id}_cover.jpg`;
+  }
+  return "";
+}
+
 // --- PDF-ОБЛОЖКА ---
 const coverCache = new Map<string, string>();
 
@@ -520,9 +530,10 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload, onTagClick, onCover
   }, [onCoverLoaded, book.id]);
 
   const fileUrl = getPdfUrl(book);
+  const coverUrl = getCoverUrl(book); // ИСПОЛЬЗУЕМ НОВУЮ ФУНКЦИЮ
   const rackName = RACK_NAMES[book.rack || ""] || "—";
   const hasToc = !!(book.toc && book.toc.length > 0);
-  const hasCover = Boolean(fileUrl || book.coverUrl);
+  const hasCover = Boolean(fileUrl || coverUrl);
 
   return (
     <article className={`book-card ${isVisible ? "visible" : ""}`} ref={ref}>
@@ -548,7 +559,7 @@ function AnimatedBookCard({ book, onOpen, onToc, onDownload, onTagClick, onCover
       {hasCover && (
         <PdfCover
           src={fileUrl}
-          coverUrl={book.coverUrl}
+          coverUrl={coverUrl} // ПЕРЕДАЕМ НОВУЮ ССЫЛКУ
           alt={`Обложка книги «${book.title}»`}
           onLoad={handleCoverLoad}
         />
@@ -674,6 +685,7 @@ export default function App() {
   const [loadedCoverIds, setLoadedCoverIds] = useState<Set<string>>(() => new Set());
   const [hasStartedExit, setHasStartedExit] = useState(false);
   const [fontsReady, setFontsReady] = useState(false);
+
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
@@ -689,13 +701,13 @@ export default function App() {
     });
   }, []);
 
-  // Триггер выхода: минимум 3 обложки загружены
+  // Триггер выхода: минимум 3 обложки загружены И шрифты готовы
   useEffect(() => {
-  if (!isAppLoading || hasStartedExit) return;
-  if (loadedCoverIds.size >= 3 && fontsReady) {
-    setHasStartedExit(true);
-  }
-}, [loadedCoverIds, fontsReady, isAppLoading, hasStartedExit]);
+    if (!isAppLoading || hasStartedExit) return;
+    if (loadedCoverIds.size >= 3 && fontsReady) {
+      setHasStartedExit(true);
+    }
+  }, [loadedCoverIds, fontsReady, isAppLoading, hasStartedExit]);
 
   // Страховка: 5 секунд с момента монтирования
   useEffect(() => {
@@ -717,6 +729,8 @@ export default function App() {
       clearTimeout(t3);
     };
   }, [hasStartedExit]);
+
+  // Загрузка шрифтов до отображения сайта
   useEffect(() => {
     let cancelled = false;
 
@@ -734,6 +748,7 @@ export default function App() {
 
     return () => { cancelled = true; };
   }, []);
+
   useEffect(() => {
     setVisibleCount(20);
   }, [query, selectedCategories, selectedGenres, yearRange, filterAuthor, filterPublisher, filterRack, filterShelf, fullTextEnabled]);
@@ -1173,6 +1188,7 @@ export default function App() {
           .rc-slider-rail { background: var(--color-border) !important; height: 4px; }
           .rc-slider-track { background: var(--color-green) !important; height: 4px; }
           .rc-slider-handle { width: 18px !important; height: 18px !important; margin-top: -7px !important; border: 2px solid var(--color-green) !important; background: #fff !important; opacity: 1 !important; }
+          
           .storage-selects { display: flex; gap: 10px; }
           .storage-selects select {
             flex: 1;
@@ -1187,6 +1203,7 @@ export default function App() {
             outline: none;
           }
           .storage-selects select:focus { border-color: var(--color-green); }
+
           .filter-actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--color-border); }
           
           button { border: 0; border-radius: 6px; padding: 10px 18px; background: var(--color-green); color: #fff; font-weight: 500; font-size: 0.95rem; transition: background 0.15s, color 0.15s; }
@@ -1474,7 +1491,7 @@ export default function App() {
                 <p> В библиотеке реализован умный поиск с возможностью поиска внутри текста книг. Есть возможность поиска с подключением фильтров: местоположения книги в доме, по автору, по годам, по категории и жанру.
                    Все книги обладают распознаным текстовым слоем (могут быть единичные ошибки распознавания).
                 </p>
-                </div>
+              </div>
             </section>
           )}
 
@@ -1711,11 +1728,11 @@ export default function App() {
               </div>
 
               <div className="modal-book-layout">
-                {(getPdfUrl(selectedBook) || selectedBook.coverUrl) && (
+                {(getPdfUrl(selectedBook) || getCoverUrl(selectedBook)) && (
                   <div className="modal-cover">
                     <PdfCover
                       src={getPdfUrl(selectedBook)}
-                      coverUrl={selectedBook.coverUrl}
+                      coverUrl={getCoverUrl(selectedBook)}
                       alt={`Обложка книги «${selectedBook.title}»`}
                     />
                   </div>
