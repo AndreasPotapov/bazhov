@@ -25,6 +25,86 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0018",
+    "title": "Песни пионеров",
+    "authors": [
+      "С.А. Левитина"
+    ],
+    "year": 1935,
+    "publisher": "Государственное издательство УзССР, Ташкент",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Поэзия",
+      "Детские произведения"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0018",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0018.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
+    "id": "B-0017",
+    "title": "Евгений Онегин",
+    "authors": [
+      "А.С. Пушкин"
+    ],
+    "year": 1947,
+    "publisher": "ОГИЗ ГОСЛИТИЗДАТ",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Романы",
+      "Поэзия"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0017",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0017.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
+    "id": "B-0016",
+    "title": "Дмитрий Донской",
+    "authors": [
+      "А.В. Карасев",
+      "Г.И. Оськин"
+    ],
+    "year": 1950,
+    "publisher": "Военное издательство военного министерства Союза ССР, Москва",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Биографии",
+      "Историческая проза",
+      "Очерки"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0016",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0016.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0015",
     "title": "Сочинения V",
     "authors": [
@@ -45,8 +125,8 @@ export const books: Book[] = [
     "inventoryNumber": "B-0015",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0015.pdf",
     "published": true,
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0015_cover.jpg",
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0015_cover.jpg",
     "processing": false,
     "toc": []
   },
@@ -71,8 +151,8 @@ export const books: Book[] = [
     "inventoryNumber": "B-0014",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0014.pdf",
     "published": true,
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0014_cover.jpg",
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0014_cover.jpg",
     "processing": false,
     "toc": []
   },
@@ -97,8 +177,8 @@ export const books: Book[] = [
     "inventoryNumber": "B-0013",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0013.pdf",
     "published": true,
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0013_cover.jpg",
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0013_cover.jpg",
     "processing": false,
     "toc": []
   },
@@ -124,8 +204,8 @@ export const books: Book[] = [
     "inventoryNumber": "B-0012",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0012.pdf",
     "published": true,
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0012_cover.jpg",
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0012_cover.jpg",
     "processing": false,
     "toc": []
   },
@@ -150,8 +230,8 @@ export const books: Book[] = [
     "inventoryNumber": "B-0011",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0011.pdf",
     "published": true,
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0011_cover.jpg",
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0011_cover.jpg",
     "processing": false,
     "toc": []
   },
@@ -176,8 +256,8 @@ export const books: Book[] = [
     "inventoryNumber": "B-0010",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0010.pdf",
     "published": true,
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0010_cover.jpg",
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0010_cover.jpg",
     "processing": false,
     "toc": []
   },
@@ -204,8 +284,8 @@ export const books: Book[] = [
     "inventoryNumber": "B-0009",
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0009.pdf",
     "published": true,
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0009_cover.jpg",
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0009_cover.jpg",
     "processing": false,
     "toc": []
   },
