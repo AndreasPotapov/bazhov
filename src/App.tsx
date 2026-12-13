@@ -373,12 +373,36 @@ function sanitizeFilename(name: string): string {
 }
 
 function getPdfUrl(book: Book): string {
-  if (book.pdfUrl && book.pdfUrl.startsWith("http")) return book.pdfUrl;
-  if (book.pdfUrl) return `${import.meta.env.BASE_URL}${book.pdfUrl.replace(/^\//, "")}`;
+  const bucketUrl = "https://storage.yandexcloud.net/bazhov-library-files";
+
+  // 1. Если в базе есть ссылка (pdfUrl)
+  if (book.pdfUrl) {
+    if (book.pdfUrl.startsWith("http")) {
+      // Автоматически исправляем старый путь /books/ на /scanned_books/
+      if (book.pdfUrl.includes("/books/")) {
+        return book.pdfUrl.replace("/books/", "/scanned_books/");
+      }
+      return book.pdfUrl;
+    }
+    return `${import.meta.env.BASE_URL}${book.pdfUrl.replace(/^\//, "")}`;
+  }
+
+  // 2. Если есть pdfPath
   if (book.pdfPath) {
-    if (book.pdfPath.startsWith("http")) return book.pdfPath;
+    if (book.pdfPath.startsWith("http")) {
+      if (book.pdfPath.includes("/books/")) {
+        return book.pdfPath.replace("/books/", "/scanned_books/");
+      }
+      return book.pdfPath;
+    }
     return `${import.meta.env.BASE_URL}${book.pdfPath.replace(/^\//, "")}`;
   }
+
+  // 3. Если ссылок нет вообще, но есть ID — генерируем путь к scanned_books
+  if (book.id) {
+    return `${bucketUrl}/scanned_books/${book.id}.pdf`;
+  }
+
   return "";
 }
 
