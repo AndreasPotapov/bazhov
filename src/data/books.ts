@@ -25,6 +25,30 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0021",
+    "title": "Мартин Иден",
+    "authors": [
+      "Джек Лондон"
+    ],
+    "year": 1949,
+    "publisher": "Ленинградское газетно-журнальное и книжное издательство",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Романы"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0021",
+    "pdfUrl": "",
+    "published": false,
+    "ocrUrl": "",
+    "toc": []
+  },
+  {
     "id": "B-0020",
     "title": "Зоотехния собаководства. Издание второе",
     "authors": [
