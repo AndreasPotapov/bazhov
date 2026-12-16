@@ -102,7 +102,52 @@ export const books: Book[] = [
     "ocrUrl": "",
     "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0014_cover.jpg",
     "processing": false,
-    "toc": []
+    "toc": [
+      {
+        "title": "Имя существительное",
+        "page": 3
+      },
+      {
+        "title": "Имя прилагательное",
+        "page": 18
+      },
+      {
+        "title": "Глагол",
+        "page": 31
+      },
+      {
+        "title": "Причастия",
+        "page": 43
+      },
+      {
+        "title": "Деепричастия",
+        "page": 45
+      },
+      {
+        "title": "Имя числительное",
+        "page": 47
+      },
+      {
+        "title": "Местоимение",
+        "page": 51
+      },
+      {
+        "title": "Наречие",
+        "page": 60
+      },
+      {
+        "title": "Предлог",
+        "page": 67
+      },
+      {
+        "title": "Союз",
+        "page": 69
+      },
+      {
+        "title": "Знаки препинания",
+        "page": 71
+      }
+    ]
   },
   {
     "id": "B-0013",
