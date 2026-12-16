@@ -206,7 +206,60 @@ export const books: Book[] = [
     "ocrUrl": "",
     "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0010_cover.jpg",
     "processing": false,
-    "toc": []
+    "toc": [
+      {
+        "title": "Саранча",
+        "page": 5
+      },
+      {
+        "title": "Взятие Великошумска",
+        "page": 59
+      },
+      {
+        "title": "Соть",
+        "page": 181
+      },
+      {
+        "title": "Нашествие",
+        "page": 465
+      },
+      {
+        "title": "Лёнушка",
+        "page": 531
+      },
+      {
+        "title": "Слава России",
+        "page": 593
+      },
+      {
+        "title": "Неизвестному американскому другу. Первое письмо",
+        "page": 597
+      },
+      {
+        "title": "Неизвестному американскому другу. Второе письмо",
+        "page": 606
+      },
+      {
+        "title": "Размышления у Киева",
+        "page": 615
+      },
+      {
+        "title": "Ярость",
+        "page": 620
+      },
+      {
+        "title": "Речь о Чехове",
+        "page": 624
+      },
+      {
+        "title": "Судьба поэта",
+        "page": 631
+      },
+      {
+        "title": "Величавая слава",
+        "page": 645
+      }
+    ]
   },
   {
     "id": "B-0009",
