@@ -1,3 +1,5 @@
+export type TocEntry = { title: string; page: number };
+
 export type Book = {
   id: string;
   title: string;
@@ -18,6 +20,7 @@ export type Book = {
   ocrUrl?: string;
   coverUrl?: string;
   processing?: boolean;
+  toc?: TocEntry[];
 };
 
 export const books: Book[] = [
@@ -45,9 +48,9 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0021.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0021_cover.jpg",
     "processing": false,
-    "toc": [],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0021_cover.jpg"
+    "toc": []
   },
   {
     "id": "B-0015",
@@ -125,7 +128,108 @@ export const books: Book[] = [
     "ocrUrl": "",
     "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0013_cover.jpg",
     "processing": false,
-    "toc": []
+    "toc": [
+      {
+        "title": "Предисловие",
+        "page": 3
+      },
+      {
+        "title": "Введение",
+        "page": 5
+      },
+      {
+        "title": "Глава I. О микробах, осложняющих вирусные болезни, и о фильтрующихся формах бактерий",
+        "page": 9
+      },
+      {
+        "title": "Глава II. Инфекционная анемия лошадей",
+        "page": 14
+      },
+      {
+        "title": "Вирулетность микробов, полученных из вируса инфекционной анемии лошадей",
+        "page": 18
+      },
+      {
+        "title": "Возбудитель инфекционной анемии",
+        "page": 19
+      },
+      {
+        "title": "Вирусоносительство при инфекционной анемии",
+        "page": 37
+      },
+      {
+        "title": "Токсин из микроба анемии лошадей",
+        "page": 52
+      },
+      {
+        "title": "Гиперимунная сыворотка против инфекционной анемии лошадей",
+        "page": 57
+      },
+      {
+        "title": "Вакцинация лошадей против инфекционной анемии",
+        "page": 61
+      },
+      {
+        "title": "Микробная форма вируса псевдочумы птиц",
+        "page": 64
+      },
+      {
+        "title": "Микробная форма вируса чумы свиней",
+        "page": 66
+      },
+      {
+        "title": "Микробные формы других фильтрующихся вирусов",
+        "page": 73
+      },
+      {
+        "title": "Глава III. Изменчивость",
+        "page": 76
+      },
+      {
+        "title": "Культивирование и превращение вирусов в микроорганизмы",
+        "page": 78
+      },
+      {
+        "title": "Делимость клетки",
+        "page": 90
+      },
+      {
+        "title": "Кристаллизация",
+        "page": 91
+      },
+      {
+        "title": "Устойчивость микробов и вирусов",
+        "page": 104
+      },
+      {
+        "title": "Глава IV. Инактивация и реактивация вирусов и бактерий",
+        "page": 111
+      },
+      {
+        "title": "О природе аллергенов",
+        "page": 113
+      },
+      {
+        "title": "О природе бактериофага",
+        "page": 122
+      },
+      {
+        "title": "О природе антибиотиков",
+        "page": 123
+      },
+      {
+        "title": "О природе лечебно-профилактических сывороток",
+        "page": 126
+      },
+      {
+        "title": "Об иммунитете",
+        "page": 136
+      },
+      {
+        "title": "Заключение",
+        "page": 143
+      }
+    ]
   },
   {
     "id": "B-0012",
