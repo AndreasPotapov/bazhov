@@ -234,7 +234,24 @@ export const books: Book[] = [
     "ocrUrl": "",
     "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0009_cover.jpg",
     "processing": false,
-    "toc": []
+    "toc": [
+      {
+        "title": "Л. Тимофеев. О \"Путешествии из Петербурга в Москву\"",
+        "page": 3
+      },
+      {
+        "title": "ПУТЕШЕСТВИЕ ИЗ ПЕТЕРБУРГА В МОСКВУ",
+        "page": 9
+      },
+      {
+        "title": "Приложение: \"ВОЛЬНОСТЬ\" (Ода)",
+        "page": 147
+      },
+      {
+        "title": "Словарь",
+        "page": 162
+      }
+    ]
   },
   {
     "id": "B-0005",
