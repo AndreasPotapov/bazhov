@@ -76,7 +76,20 @@ export const books: Book[] = [
     "ocrUrl": "",
     "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0015_cover.jpg",
     "processing": false,
-    "toc": []
+    "toc": [
+      {
+        "title": "Рудин. Роман (1855)",
+        "page": 5
+      },
+      {
+        "title": "Дворянское гнездо. Роман (1858)",
+        "page": 125
+      },
+      {
+        "title": "Примечания",
+        "page": 275
+      }
+    ]
   },
   {
     "id": "B-0014",
