@@ -332,6 +332,16 @@ function stemText(text: string): string[] {
     .filter(Boolean)
     .map((word) => (word.length === 1 ? word : russian(word) || word));
 }
+// Склеивает инициалы: "П. П." → "пп", "П.П." → "пп", "А. С." → "ас"
+function normalizeInitials(text: string): string {
+  return text
+    .toLocaleLowerCase("ru-RU")
+    .replaceAll("ё", "е")
+    .replace(/\b([а-яa-z])\.\s*(?=[а-яa-z](?:\.|\b))/gi, "$1")
+    .replace(/\./g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 function bookStems(book: Book): string[] {
   const text = [
@@ -352,12 +362,24 @@ function matchesSearch(book: Book, query: string): boolean {
     book.year?.toString(), book.rack, book.shelf,
   ].filter(Boolean).join(" ").toLowerCase();
 
+  // 1. Прямое вхождение слов (как было) — ловит "Бажов П"
   const queryWords = cleanQuery.split(/[^a-zа-яё0-9]+/i).filter(Boolean);
   if (queryWords.length > 0) {
     const rawMatches = queryWords.every(word => rawBookText.includes(word));
     if (rawMatches) return true;
   }
 
+  // 2. НОВОЕ: проверка по нормализованным инициалам — ловит "Бажов ПП", "ПП", "АС Пушкин"
+  const normBookText = normalizeInitials(rawBookText);
+  const normQuery = normalizeInitials(cleanQuery);
+  if (normQuery) {
+    const normQueryWords = normQuery.split(/\s+/).filter(Boolean);
+    if (normQueryWords.length > 0 && normQueryWords.every(w => normBookText.includes(w))) {
+      return true;
+    }
+  }
+
+  // 3. Стемминг (как было)
   const queryStems = stemText(query);
   if (queryStems.length === 0) return true;
   const bookStemList = bookStems(book);
