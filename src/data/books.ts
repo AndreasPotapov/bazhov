@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0022",
+    "title": "Через Московию на Восток",
+    "authors": [
+      "Владимир Леонтьевич Снегирёв"
+    ],
+    "year": 1928,
+    "publisher": "Газета \"Гудок\"",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Историческая проза"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "2",
+    "inventoryNumber": "B-0022",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0022.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0021",
     "title": "Письма О Жизни",
     "authors": [
