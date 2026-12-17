@@ -48,7 +48,7 @@ const RACK_NAMES: Record<string, string> = {
 // --- РУБРИКАТОР ---
 const RUBRICATOR = [
   {
-    id: "book-editions", name: "Книжные издания",
+    id: "book-editions", name: "Художественная литература",
     genres: [
       "Романы", "Повести", "Рассказы и новеллы", "Очерки", "Поэзия",
       "Историческая проза", "Социальная и реалистическая проза",
@@ -668,7 +668,7 @@ function TocModal({ book, onClose }: { book: Book; onClose: () => void }) {
         ) : (
           <ol className="toc-list">
             {toc.map((item, i) => {
-              const href = pdfUrl ? `${pdfUrl}#page=${item.page}` : undefined;
+              const href = pdfUrl ? `${pdfUrl}#page=${item.page + 2}` : undefined;
               return (
                 <li key={i}>
                   {href ? (
