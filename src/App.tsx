@@ -990,7 +990,9 @@ export default function App() {
       "ID", "Название", "Автор", "Год", "Издательство", "Категории",
       "Жанры", "Аннотация", "Шкаф", "Полка", "Инвентарный номер", "Ссылка на PDF",
     ];
-    const rows = books.map((b: Book) => [
+    const rows = books
+      .filter((b: Book) => b.published !== false)
+      .map((b: Book) => [
       b.id, b.title, b.authors.join("; "), b.year ?? "",
       b.publisher ?? "", (b.categories || []).join("; "), (b.genres ?? []).join("; "),
       b.annotation ?? "", getRackName(b.rack), b.shelf ?? "",
@@ -1545,7 +1547,7 @@ export default function App() {
             <section className="panel">
               <h1 className="page-title">Скачать каталог</h1>
               <div className="page-content">
-                <p>Количество книг в базе: <strong>{books.length}</strong></p>
+                <p>Количество книг в базе: <strong>{books.filter((b: Book) => b.published !== false).length}</strong></p>
                 <p>Последнее обновление: <strong>{formattedDate}</strong></p>
                 <div style={{ marginTop: 32 }}>
                   <button className="btn-primary" style={{ fontSize: "1.1rem", padding: "14px 28px" }} onClick={handleDownloadCsv}>
