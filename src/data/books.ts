@@ -1,5 +1,5 @@
-
 export type TocEntry = { title: string; page: number };
+
 export type Book = {
   id: string;
   title: string;
@@ -46,6 +46,7 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0023.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0023_cover.jpg",
     "processing": false,
     "toc": [
       {
@@ -132,8 +133,7 @@ export const books: Book[] = [
         "title": "Поляна через 10 лет",
         "page": 100
       }
-    ],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0023_cover.jpg"
+    ]
   },
   {
     "id": "B-0022",
