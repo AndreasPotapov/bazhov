@@ -985,7 +985,7 @@ export const books: Book[] = [
     "id": "B-0019",
     "title": "Краткий курс алгебры и собрание алгебраических задач. Часть 1",
     "authors": [
-      "В.Я. Гебель"
+      "Валериан Яковлевич Гебель"
     ],
     "year": 1910,
     "publisher": "Типография Русского Товарищества, Москва",
@@ -1002,10 +1002,11 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0019",
-    "pdfUrl": "",
-    "published": false,
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0019.pdf",
+    "published": true,
     "ocrUrl": "",
     "coverUrl": "",
+    "processing": true,
     "toc": [
       {
         "title": "Предварительные понятия",
