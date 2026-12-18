@@ -25,6 +25,32 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0028",
+    "title": "Обыкновенный человек (серия \"Бойцы трудового фронта\")",
+    "authors": [
+      "С. Миасов"
+    ],
+    "year": 1942,
+    "publisher": "Профиздат. Свердловск",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Рассказы и новеллы",
+      "Очерки"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "2",
+    "inventoryNumber": "B-0028",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0028.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0027",
     "title": "Литературный альманах. 3 часть",
     "authors": [
