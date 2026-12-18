@@ -444,10 +444,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0025",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0025.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0025.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "«Как умру — похороните...» Перевод Н. Тихонова ",
@@ -581,7 +581,8 @@ export const books: Book[] = [
         "title": "Чернец. Перевод В. Державинского ",
         "page": 76
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0025_cover.jpg"
   },
   {
     "id": "B-0024",
