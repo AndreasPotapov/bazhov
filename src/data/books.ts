@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0024",
+    "title": "Мартин Иден",
+    "authors": [
+      "Джек Лондон"
+    ],
+    "year": 1949,
+    "publisher": "Ленинградское газетно-журнальное и книжное издательство",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Романы"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0024",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0024.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0023",
     "title": "Пионеры",
     "authors": [
