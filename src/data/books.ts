@@ -205,11 +205,12 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0028",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0028.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0028.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
-    "toc": []
+    "processing": false,
+    "toc": [],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0028_cover.jpg"
   },
   {
     "id": "B-0027",
