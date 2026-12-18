@@ -25,6 +25,65 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0026",
+    "title": "Абай",
+    "authors": [
+      "Мухтар Ауэзов"
+    ],
+    "year": 1945,
+    "publisher": "Фабрика детской книги Детгиза Наркомпроса РСФСР",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Романы",
+      "Социальная и реалистическая проза"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "2",
+    "inventoryNumber": "B-0026",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0026.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": [
+      {
+        "title": "Возвращение ",
+        "page": 3
+      },
+      {
+        "title": "В вихре",
+        "page": 64
+      },
+      {
+        "title": "В пути",
+        "page": 97
+      },
+      {
+        "title": "В дебрях",
+        "page": 145
+      },
+      {
+        "title": "По предгорьям",
+        "page": 188
+      },
+      {
+        "title": "На подъеме",
+        "page": 241
+      },
+      {
+        "title": "В вышине",
+        "page": 287
+      },
+      {
+        "title": "Абай (Ибрагим) Кунанбаев",
+        "page": 381
+      }
+    ]
+  },
+  {
     "id": "B-0025",
     "title": "Стихи. Поэмы. Избранное",
     "authors": [
