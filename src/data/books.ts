@@ -662,7 +662,7 @@ export const books: Book[] = [
     "id": "B-0020",
     "title": "Зоотехния собаководства. Издание второе",
     "authors": [
-      "И.Ф. Антипин"
+      "Иннокентий Федорович Антипин"
     ],
     "year": 1937,
     "publisher": "Свердловское областное издательство. Свердловск",
@@ -678,10 +678,11 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0020",
-    "pdfUrl": "",
-    "published": false,
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0020.pdf",
+    "published": true,
     "ocrUrl": "",
     "coverUrl": "",
+    "processing": true,
     "toc": [
       {
         "title": "Введение. Происхождение домашней собаки",
