@@ -45,10 +45,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0029",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0029.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0029.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "ЧАСТЬ ПЕРВАЯ. КЛАССИК ЕСТЕСТВОЗНАНИЯ. Свет из окна",
@@ -182,7 +182,8 @@ export const books: Book[] = [
         "title": "Бессмертие",
         "page": 196
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0029_cover.jpg"
   },
   {
     "id": "B-0028",
