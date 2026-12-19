@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0037",
+    "title": "В музее В. И. Ленина",
+    "authors": [
+      "Михалков Сергей Владимирович"
+    ],
+    "year": 1950,
+    "publisher": "Государственное издательство детской литературы Министерства просвещения РСФСР (Москва — Ленинград)",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Поэзия"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0037",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0037.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0036",
     "title": "Атака",
     "authors": [
@@ -46,9 +71,9 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0036.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0036_cover.jpg",
     "processing": false,
-    "toc": [],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0036_cover.jpg"
+    "toc": []
   },
   {
     "id": "B-0035",
