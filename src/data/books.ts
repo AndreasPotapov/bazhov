@@ -43,10 +43,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0033",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0033.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0033.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "От составителя",
@@ -100,7 +100,8 @@ export const books: Book[] = [
         "title": "Некоторые био-библиографические материалы о поэтах Урала второй половины XIX столетия",
         "page": 88
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0033_cover.jpg"
   },
   {
     "id": "B-0032",
