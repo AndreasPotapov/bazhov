@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0034",
+    "title": "Постановление Президиума Уральского областного исполнительного комитета «О строительстве машинотракторных станций на Урале в 1931 г»",
+    "authors": [
+      "Президиум Уральского областного исполнительного комитета"
+    ],
+    "year": 1930,
+    "publisher": "Издание Уралоблисполкома (Свердловск, тип. П. П. ОГПУ)",
+    "categories": [
+      "Научные издания"
+    ],
+    "category": "Научные издания",
+    "genres": [
+      "Исторические исследования"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0034",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0034.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0033",
     "title": "Поэты второй половины XIX века",
     "authors": [
@@ -46,6 +71,7 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0033.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0033_cover.jpg",
     "processing": false,
     "toc": [
       {
@@ -100,8 +126,7 @@ export const books: Book[] = [
         "title": "Некоторые био-библиографические материалы о поэтах Урала второй половины XIX столетия",
         "page": 88
       }
-    ],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0033_cover.jpg"
+    ]
   },
   {
     "id": "B-0032",
