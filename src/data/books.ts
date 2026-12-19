@@ -25,6 +25,64 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0039",
+    "title": "Живой огонек",
+    "authors": [
+      "Павел Петрович Бажов"
+    ],
+    "year": 1951,
+    "publisher": "«Правда» (Москва)",
+    "categories": [
+      "Сборники и собрания сочинений"
+    ],
+    "category": "Сборники и собрания сочинений",
+    "genres": [
+      "Сборники сказов"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "2",
+    "inventoryNumber": "B-0039",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0039.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": [
+      {
+        "title": "Л. Скорино. Павел Петрович Бажов",
+        "page": 3
+      },
+      {
+        "title": "Далевое глядельце",
+        "page": 6
+      },
+      {
+        "title": "Старых гор подаренье",
+        "page": 14
+      },
+      {
+        "title": "Рудяной перевал",
+        "page": 23
+      },
+      {
+        "title": "Аметистовое дело",
+        "page": 32
+      },
+      {
+        "title": "Золотоцветень горы",
+        "page": 39
+      },
+      {
+        "title": "Не та цапля",
+        "page": 47
+      },
+      {
+        "title": "Живой огонек",
+        "page": 55
+      }
+    ]
+  },
+  {
     "id": "B-0038",
     "title": "Сысерть рабочая. Из истории уральских заводов",
     "authors": [
