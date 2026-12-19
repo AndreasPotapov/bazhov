@@ -25,6 +25,84 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0033",
+    "title": "Поэты второй половины XIX века",
+    "authors": [
+      "Владимир Павлович Бирюков"
+    ],
+    "year": 1937,
+    "publisher": "Свердловское областное издательство (Свердловск)",
+    "categories": [
+      "Сборники и собрания сочинений"
+    ],
+    "category": "Сборники и собрания сочинений",
+    "genres": [
+      "Сборники стихотворений"
+    ],
+    "annotation": "Сборник избранных произведений уральских поэтов второй половины XIX века с краткими био-библиографическими сведениями. Продолжение серии «Литературное наследие Урала». ",
+    "rack": "6",
+    "shelf": "2",
+    "inventoryNumber": "B-0033",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0033.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": [
+      {
+        "title": "От составителя",
+        "page": 3
+      },
+      {
+        "title": "Уральские поэты (предисловие А. Ладейщикова)",
+        "page": 5
+      },
+      {
+        "title": "В. Смольников",
+        "page": 10
+      },
+      {
+        "title": "Г. Попов",
+        "page": 16
+      },
+      {
+        "title": "П. Селиванов",
+        "page": 29
+      },
+      {
+        "title": "Е. Голова (Ушкова)",
+        "page": 41
+      },
+      {
+        "title": "Б. Орлов ",
+        "page": 50
+      },
+      {
+        "title": "А. Туркин",
+        "page": 57
+      },
+      {
+        "title": "Ф. Филимонов",
+        "page": 65
+      },
+      {
+        "title": "П. Блиновский",
+        "page": 82
+      },
+      {
+        "title": "Н. Казанцев",
+        "page": 83
+      },
+      {
+        "title": "К. Большаков",
+        "page": 85
+      },
+      {
+        "title": "Некоторые био-библиографические материалы о поэтах Урала второй половины XIX столетия",
+        "page": 88
+      }
+    ]
+  },
+  {
     "id": "B-0032",
     "title": "Рабочее движение и партия большевиков в 1905 г. на Урале",
     "authors": [
@@ -46,6 +124,7 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0032.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0032_cover.jpg",
     "processing": false,
     "toc": [
       {
@@ -64,8 +143,7 @@ export const books: Book[] = [
         "title": "Большевики Урала в революции 1905 г.",
         "page": 18
       }
-    ],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0032_cover.jpg"
+    ]
   },
   {
     "id": "B-0031",
