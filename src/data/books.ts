@@ -43,10 +43,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0032",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0032.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0032.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "От Истпарта Уралобкома ВКП(б)",
@@ -64,7 +64,8 @@ export const books: Book[] = [
         "title": "Большевики Урала в революции 1905 г.",
         "page": 18
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0032_cover.jpg"
   },
   {
     "id": "B-0031",
