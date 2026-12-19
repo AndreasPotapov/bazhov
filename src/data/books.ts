@@ -25,6 +25,48 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0032",
+    "title": "Рабочее движение и партия большевиков в 1905 г. на Урале",
+    "authors": [
+      "Истпарт Уралобкома ВКП(б)"
+    ],
+    "year": 1930,
+    "publisher": "Уральское областное отделение (Свердловск–Москва)",
+    "categories": [
+      "Научные издания"
+    ],
+    "category": "Научные издания",
+    "genres": [
+      "Исторические исследования"
+    ],
+    "annotation": "Сборник материалов Истпарта Уралобкома ВКП(б) к 25-летию революции 1905 г. Освещает рабочее движение и деятельность партии большевиков на Урале в 1905–1906 гг.",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0032",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0032.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": [
+      {
+        "title": "От Истпарта Уралобкома ВКП(б)",
+        "page": 2
+      },
+      {
+        "title": "Вместо введения",
+        "page": 3
+      },
+      {
+        "title": "Рабочее движение в 1905 г. на Урале",
+        "page": 8
+      },
+      {
+        "title": "Большевики Урала в революции 1905 г.",
+        "page": 18
+      }
+    ]
+  },
+  {
     "id": "B-0031",
     "title": "Решения 9-й Тобольской окружной конференции",
     "authors": [
@@ -46,9 +88,9 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0031.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0031_cover.jpg",
     "processing": false,
-    "toc": [],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0031_cover.jpg"
+    "toc": []
   },
   {
     "id": "B-0023",
