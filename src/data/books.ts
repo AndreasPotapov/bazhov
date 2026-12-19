@@ -2309,11 +2309,11 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0019",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0019.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0019.pdf",
     "published": true,
     "ocrUrl": "",
-    "coverUrl": "",
-    "processing": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0019_cover.jpg",
+    "processing": false,
     "toc": [
       {
         "title": "Предварительные понятия",
