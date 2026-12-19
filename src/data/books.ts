@@ -46,10 +46,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0030",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0030.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0030.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "ОДНО ИЗ ГЛАВНЕЙШИХ ЗАВОЕВАНИЙ РАБОЧЕГО КЛАССА",
@@ -739,7 +739,8 @@ export const books: Book[] = [
         "title": "О возвращении обратно с курортов незаконно пользующихся рабочими путевками. Постановление ВЦСПС 1 октября 1933 г.",
         "page": 226
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0030_cover.jpg"
   },
   {
     "id": "B-0029",
