@@ -1104,10 +1104,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0026",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0026.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0026.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Возвращение ",
@@ -1141,7 +1141,8 @@ export const books: Book[] = [
         "title": "Абай (Ибрагим) Кунанбаев",
         "page": 381
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0026_cover.jpg"
   },
   {
     "id": "B-0025",
@@ -1324,11 +1325,12 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0024",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0024.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0024.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
-    "toc": []
+    "processing": false,
+    "toc": [],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0024_cover.jpg"
   },
   {
     "id": "B-0023",
