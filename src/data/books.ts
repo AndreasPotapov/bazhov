@@ -102,10 +102,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0038",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0038.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0038.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Л. Нецветаев - Рабочий со дня рождения",
@@ -203,7 +203,8 @@ export const books: Book[] = [
         "title": "От общественной редколлегии ",
         "page": 175
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0038_cover.jpg"
   },
   {
     "id": "B-0037",
