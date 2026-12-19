@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0035",
+    "title": "Правда",
+    "authors": [
+      "редакция газеты «Правда»"
+    ],
+    "year": 1930,
+    "publisher": "газета «Правда»",
+    "categories": [
+      "Периодические издания"
+    ],
+    "category": "Периодические издания",
+    "genres": [
+      "Газеты"
+    ],
+    "annotation": "Подборка газетных материалов «Правды» конца 1920-х — начала 1930-х гг.: очерк о рабочем И. А. Румянцеве (Ижорский завод), «Вешать некому» с карикатурой Ю. Ганфа, обзор театральных постановок Моссовета к Октябрьским дням, материал о Баку. ",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0035",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0035.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0034",
     "title": "Постановление Президиума Уральского областного исполнительного комитета «О строительстве машинотракторных станций на Урале в 1931 г»",
     "authors": [
@@ -46,9 +71,9 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0034.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0034_cover.jpg",
     "processing": false,
-    "toc": [],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0034_cover.jpg"
+    "toc": []
   },
   {
     "id": "B-0033",
