@@ -43,10 +43,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0039",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0039.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0039.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Л. Скорино. Павел Петрович Бажов",
@@ -80,7 +80,8 @@ export const books: Book[] = [
         "title": "Живой огонек",
         "page": 55
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0039_cover.jpg"
   },
   {
     "id": "B-0038",
