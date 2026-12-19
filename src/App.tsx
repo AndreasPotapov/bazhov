@@ -906,7 +906,14 @@ export default function App() {
 
       if (filterAuthor.trim()) {
         const authorQuery = filterAuthor.toLocaleLowerCase("ru-RU").trim();
-        if (!book.authors.some((a: string) => a.toLocaleLowerCase("ru-RU").includes(authorQuery))) return false;
+        const authorsRaw = book.authors.join(" ").toLocaleLowerCase("ru-RU");
+        const rawMatch = authorsRaw.includes(authorQuery);
+
+        const normAuthors = normalizeInitials(book.authors.join(" "));
+        const normQuery = normalizeInitials(filterAuthor);
+        const normMatch = normQuery.length > 0 && normAuthors.includes(normQuery);
+
+        if (!rawMatch && !normMatch) return false;
       }
 
       if (filterPublisher.trim()) {
