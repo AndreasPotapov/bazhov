@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0036",
+    "title": "Атака",
+    "authors": [
+      "Константин Боголюбов"
+    ],
+    "year": 1931,
+    "publisher": "Уральское областное издательство (Свердловск — Москва)",
+    "categories": [
+      "Сборники и собрания сочинений"
+    ],
+    "category": "Сборники и собрания сочинений",
+    "genres": [
+      "Коллективные литературные сборники"
+    ],
+    "annotation": "Литературно-художественный сборник Свердловского отделения ЛОКАФ. Редколлегия: К. Боголюбов, Ст. Птицын, Ст. Дятлов.",
+    "rack": "6",
+    "shelf": "2",
+    "inventoryNumber": "B-0036",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0036.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0035",
     "title": "Правда",
     "authors": [
@@ -46,9 +71,9 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0035.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0035_cover.jpg",
     "processing": false,
-    "toc": [],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0035_cover.jpg"
+    "toc": []
   },
   {
     "id": "B-0034",
