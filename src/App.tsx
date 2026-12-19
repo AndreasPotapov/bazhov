@@ -332,17 +332,65 @@ function stemText(text: string): string[] {
     .filter(Boolean)
     .map((word) => (word.length === 1 ? word : russian(word) || word));
 }
-// Склеивает инициалы: "П. П." → "пп", "П.П." → "пп", "А. С." → "ас"
+// Склеивает инициалы: "А. С." → "ас", "П.П." → "пп", "И. И." → "ии"
 function normalizeInitials(text: string): string {
   return text
     .toLocaleLowerCase("ru-RU")
     .replaceAll("ё", "е")
-    .replace(/\b([а-яa-z])\.\s*(?=[а-яa-z](?:\.|\b))/gi, "$1")
+    // склеиваем идущие подряд инициалы: "а. с." → "ас"
+    .replace(/([а-яa-z])\.\s*(?=[а-яa-z]\.)/gi, "$1")
+    // убираем оставшиеся точки (одиночные инициалы и т.п.)
     .replace(/\./g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
+function normalizeAuthorText(text: string): string {
+  return text.toLocaleLowerCase("ru-RU").replaceAll("ё", "е");
+}
 
+// Разбивает строку автора на токены:
+// "А. С. Пушкин" → ["а", "с", "пушкин", "ас"]
+// "Александр Пушкин" → ["александр", "пушкин"]
+function tokenizeAuthorText(text: string): string[] {
+  const normalized = normalizeAuthorText(text);
+  const tokens: string[] = [];
+  const initialRunRe = /(?:[а-яa-z]\.\s*)+/gi;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = initialRunRe.exec(normalized)) !== null) {
+    const before = normalized.slice(lastIndex, match.index);
+    tokens.push(...before.split(/[^а-яa-z0-9]+/i).filter(Boolean));
+
+    const letters = match[0].replace(/[^а-яa-z]/gi, "").split("");
+    tokens.push(...letters);
+    if (letters.length > 1) tokens.push(letters.join(""));
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  const after = normalized.slice(lastIndex);
+  tokens.push(...after.split(/[^а-яa-z0-9]+/i).filter(Boolean));
+
+  return Array.from(new Set(tokens));
+}
+
+function authorMatchesQuery(author: string, query: string): boolean {
+  const qTokens = normalizeAuthorText(query)
+    .split(/[^а-яa-z0-9]+/i)
+    .filter(Boolean);
+  if (qTokens.length === 0) return true;
+
+  const aTokens = tokenizeAuthorText(author);
+
+  return qTokens.every(q => {
+    if (q.length === 1) {
+      // одиночная буква: инициал или начало слова
+      return aTokens.some(t => t === q || t.startsWith(q));
+    }
+    return aTokens.some(t => t.includes(q));
+  });
+}
 function bookStems(book: Book): string[] {
   const text = [
     book.title, ...book.authors, book.publisher, ...(book.categories || []),
@@ -904,17 +952,10 @@ export default function App() {
         if (typeof book.year !== "number" || book.year < yearRange[0] || book.year > yearRange[1]) return false;
       }
 
+      
       if (filterAuthor.trim()) {
-        const authorQuery = filterAuthor.toLocaleLowerCase("ru-RU").trim();
-        const authorsRaw = book.authors.join(" ").toLocaleLowerCase("ru-RU");
-        const rawMatch = authorsRaw.includes(authorQuery);
-
-        const normAuthors = normalizeInitials(book.authors.join(" "));
-        const normQuery = normalizeInitials(filterAuthor);
-        const normWords = normQuery.split(/\s+/).filter(Boolean);
-        const normMatch = normWords.length > 0 && normWords.every(w => normAuthors.includes(w));
-
-        if (!rawMatch && !normMatch) return false;
+        const authorsStr = book.authors.join(" ");
+        if (!authorMatchesQuery(authorsStr, filterAuthor)) return false;
       }
 
       if (filterPublisher.trim()) {
