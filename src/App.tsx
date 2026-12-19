@@ -911,7 +911,8 @@ export default function App() {
 
         const normAuthors = normalizeInitials(book.authors.join(" "));
         const normQuery = normalizeInitials(filterAuthor);
-        const normMatch = normQuery.length > 0 && normAuthors.includes(normQuery);
+        const normWords = normQuery.split(/\s+/).filter(Boolean);
+        const normMatch = normWords.length > 0 && normWords.every(w => normAuthors.includes(w));
 
         if (!rawMatch && !normMatch) return false;
       }
