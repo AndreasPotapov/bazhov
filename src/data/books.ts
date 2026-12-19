@@ -1984,11 +1984,11 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0020",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0020.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0020.pdf",
     "published": true,
     "ocrUrl": "",
-    "coverUrl": "",
-    "processing": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0020_cover.jpg",
+    "processing": false,
     "toc": [
       {
         "title": "Введение. Происхождение домашней собаки",
