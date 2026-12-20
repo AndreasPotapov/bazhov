@@ -43,10 +43,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0050",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0050.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0050.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Вороная кобыла",
@@ -80,7 +80,8 @@ export const books: Book[] = [
         "title": "Зависть",
         "page": 59
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0050_cover.jpg"
   },
   {
     "id": "B-0049",
