@@ -41,10 +41,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0040",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0040.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0040.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Перспективы развития тяжелого машиностроения Союза и уральской машиностроительной промышленности",
@@ -82,7 +82,8 @@ export const books: Book[] = [
         "title": "Приложение: Постановление ЦК ВКП(б)",
         "page": 46
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0040_cover.jpg"
   },
   {
     "id": "B-0039",
