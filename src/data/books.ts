@@ -43,10 +43,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0048",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0048.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0048.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Часть первая",
@@ -64,7 +64,8 @@ export const books: Book[] = [
         "title": "Эпилог",
         "page": 310
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0048_cover.jpg"
   },
   {
     "id": "B-0047",
