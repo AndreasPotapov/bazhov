@@ -25,6 +25,48 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0048",
+    "title": "Иван Грозный. Невская твердыня",
+    "authors": [
+      "Валентин Иванович Костылев"
+    ],
+    "year": 1947,
+    "publisher": "ОГИЗ ГосЛитИздат",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Романы"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0048",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0048.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": [
+      {
+        "title": "Часть первая",
+        "page": 3
+      },
+      {
+        "title": "Часть вторая ",
+        "page": 84
+      },
+      {
+        "title": "Часть третья",
+        "page": 207
+      },
+      {
+        "title": "Эпилог",
+        "page": 310
+      }
+    ]
+  },
+  {
     "id": "B-0047",
     "title": "Живители камня",
     "authors": [
