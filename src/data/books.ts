@@ -25,6 +25,66 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0040",
+    "title": "Уральский машиностроительный завод",
+    "authors": [
+      "Добровольский Борис Николаевич"
+    ],
+    "year": 1931,
+    "publisher": "Государственное научно-техническое издательство (Москва — Ленинград)",
+    "categories": [
+      "Научные издания"
+    ],
+    "category": "Научные издания",
+    "genres": [],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0040",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0040.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": [
+      {
+        "title": "Перспективы развития тяжелого машиностроения Союза и уральской машиностроительной промышленности",
+        "page": 3
+      },
+      {
+        "title": "Здания и сооружения завода",
+        "page": 14
+      },
+      {
+        "title": "Организация строительных работ",
+        "page": 20
+      },
+      {
+        "title": "Технологическая часть проекта",
+        "page": 24
+      },
+      {
+        "title": "Организация управления заводом",
+        "page": 34
+      },
+      {
+        "title": "Экономика будущего производства",
+        "page": 37
+      },
+      {
+        "title": "Генеральная смета завода",
+        "page": 41
+      },
+      {
+        "title": "План развертывания производства",
+        "page": 44
+      },
+      {
+        "title": "Приложение: Постановление ЦК ВКП(б)",
+        "page": 46
+      }
+    ]
+  },
+  {
     "id": "B-0039",
     "title": "Живой огонек",
     "authors": [
@@ -46,6 +106,7 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0039.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0039_cover.jpg",
     "processing": false,
     "toc": [
       {
@@ -80,8 +141,7 @@ export const books: Book[] = [
         "title": "Живой огонек",
         "page": 55
       }
-    ],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0039_cover.jpg"
+    ]
   },
   {
     "id": "B-0038",
@@ -106,6 +166,7 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0038.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0038_cover.jpg",
     "processing": false,
     "toc": [
       {
@@ -204,8 +265,7 @@ export const books: Book[] = [
         "title": "От общественной редколлегии ",
         "page": 175
       }
-    ],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0038_cover.jpg"
+    ]
   },
   {
     "id": "B-0037",
