@@ -25,6 +25,33 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0051",
+    "title": "Из жизни Чаплыгина",
+    "authors": [
+      "Мария Николаевна Мораф"
+    ],
+    "year": 1946,
+    "publisher": "Государственное Издательство Детской Литературы Министерства Просвещения РСФСР Москва Ленинград",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Детские произведения",
+      "Повести",
+      "Рассказы и новеллы"
+    ],
+    "annotation": "Приношу глубокую благодарность профессору генерал-майору авиации Владимиру Васильевичу Голубеву и профессору механики Аркадию Александровичу Космодемьянскому за дружественную научно-консультативную помощь в моей работе над книгой об академике Сергее Алексеевиче Чаплыгине, чье имя навсегда останется жить в истории советской авиации. АВТОР",
+    "rack": "6",
+    "shelf": "2",
+    "inventoryNumber": "B-0051",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0051.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0050",
     "title": "Вороная кобыла",
     "authors": [
@@ -46,6 +73,7 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0050.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0050_cover.jpg",
     "processing": false,
     "toc": [
       {
@@ -80,8 +108,7 @@ export const books: Book[] = [
         "title": "Зависть",
         "page": 59
       }
-    ],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0050_cover.jpg"
+    ]
   },
   {
     "id": "B-0049",
