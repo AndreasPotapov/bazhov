@@ -45,10 +45,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0054",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0054.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0054.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Золото на Урале. Статья С. Димитриевой и А. Бармина",
@@ -134,7 +134,8 @@ export const books: Book[] = [
         "title": "Дело добычи золота есть дело первой государственной важности. (О правах старателей в СССР)",
         "page": 131
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0054_cover.jpg"
   },
   {
     "id": "B-0053",
