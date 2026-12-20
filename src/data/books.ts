@@ -48,10 +48,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0052",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0052.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0052.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Стихи",
@@ -245,7 +245,8 @@ export const books: Book[] = [
         "title": "В. Вадимов — Пародии",
         "page": 335
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0052_cover.jpg"
   },
   {
     "id": "B-0051",
