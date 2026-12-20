@@ -25,6 +25,151 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0047",
+    "title": "Живители камня",
+    "authors": [
+      "Нина Аркадьевна Попова",
+      "Клавдия Васильевна Рождественская"
+    ],
+    "year": 1950,
+    "publisher": "Свердловское областное государственное издательство",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Детские произведения",
+      "Рассказы и новеллы",
+      "Сказы"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "1",
+    "inventoryNumber": "B-0047",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0047.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": [
+      {
+        "title": "Мастера цветного камня",
+        "page": 3
+      },
+      {
+        "title": "Буду камнерезом",
+        "page": 3
+      },
+      {
+        "title": "Первые шаги",
+        "page": 16
+      },
+      {
+        "title": "Перелом",
+        "page": 33
+      },
+      {
+        "title": "Дипломная работа",
+        "page": 49
+      },
+      {
+        "title": "Выпускники",
+        "page": 61
+      },
+      {
+        "title": "Живители камня",
+        "page": 65
+      },
+      {
+        "title": "У гранильного мастера",
+        "page": 65
+      },
+      {
+        "title": "Из прошлого",
+        "page": 73
+      },
+      {
+        "title": "На заводе",
+        "page": 80
+      },
+      {
+        "title": "Целое открытие",
+        "page": 82
+      },
+      {
+        "title": "Первый камень",
+        "page": 84
+      },
+      {
+        "title": "Один к двум",
+        "page": 87
+      },
+      {
+        "title": "Великое терпение",
+        "page": 88
+      },
+      {
+        "title": "Камень требует",
+        "page": 91
+      },
+      {
+        "title": "Отрезистая грань",
+        "page": 96
+      },
+      {
+        "title": "Фиолетовая точка",
+        "page": 99
+      },
+      {
+        "title": "Нечаянная выдумка",
+        "page": 104
+      },
+      {
+        "title": "Удивительный самоцвет",
+        "page": 107
+      },
+      {
+        "title": "Будешь мастером",
+        "page": 111
+      },
+      {
+        "title": "Рубиновая булька",
+        "page": 117
+      },
+      {
+        "title": "Испытания",
+        "page": 120
+      },
+      {
+        "title": "Перед выпуском",
+        "page": 124
+      },
+      {
+        "title": "Вечер рассказов",
+        "page": 127
+      },
+      {
+        "title": "Камень одаренный двумя силами",
+        "page": 127
+      },
+      {
+        "title": "Кварцевые пластинки",
+        "page": 129
+      },
+      {
+        "title": "Через год",
+        "page": 134
+      },
+      {
+        "title": "Кто как работает",
+        "page": 139
+      },
+      {
+        "title": "Комсомольский подарок",
+        "page": 142
+      }
+    ]
+  },
+  {
     "id": "B-0046",
     "title": "Литературный альманах",
     "authors": [
@@ -478,9 +623,9 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0044.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0044_cover.jpg",
     "processing": false,
-    "toc": [],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0044_cover.jpg"
+    "toc": []
   },
   {
     "id": "B-0043",
