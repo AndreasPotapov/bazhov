@@ -233,10 +233,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0046",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0046.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0046.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "К. Мурзиди. Стихотворения: Чудесное слово. Александр Пушкин. Сад. Утро. Средиземное море",
@@ -310,7 +310,8 @@ export const books: Book[] = [
         "title": "М. Углев. Лесная избушка",
         "page": 123
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0046_cover.jpg"
   },
   {
     "id": "B-0045",
