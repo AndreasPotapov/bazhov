@@ -43,10 +43,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0043",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0043.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0043.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Предисловие",
@@ -264,7 +264,8 @@ export const books: Book[] = [
         "title": "Песня угнетенных - Перевела М. Замаховская",
         "page": 41
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0043_cover.jpg"
   },
   {
     "id": "B-0042",
