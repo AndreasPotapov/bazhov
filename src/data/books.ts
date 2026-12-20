@@ -50,10 +50,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0055",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0055.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0055.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "В. Маяковский — Надо бороться",
@@ -155,7 +155,8 @@ export const books: Book[] = [
         "title": "А. С. Серафимович — Помолебствовали ",
         "page": 115
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0055_cover.jpg"
   },
   {
     "id": "B-0054",
