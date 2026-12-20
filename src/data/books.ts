@@ -130,10 +130,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0049",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0049.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0049.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "От редакции",
@@ -239,7 +239,8 @@ export const books: Book[] = [
         "title": "4. Указатель произведений",
         "page": 508
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0049_cover.jpg"
   },
   {
     "id": "B-0048",
