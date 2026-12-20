@@ -43,10 +43,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0041",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0041.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0041.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Юозас Жюгжда. Немец-захватчик в литовских дайнах",
@@ -148,7 +148,8 @@ export const books: Book[] = [
         "title": "Солнышко, к нам!",
         "page": 33
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0041_cover.jpg"
   },
   {
     "id": "B-0030",
