@@ -25,6 +25,31 @@ export type Book = {
 
 export const books: Book[] = [
   {
+    "id": "B-0057",
+    "title": "Письма к родным",
+    "authors": [
+      "Владимир Ильич Ленин"
+    ],
+    "year": 1930,
+    "publisher": "Государственное Издательство Москва Ленинград",
+    "categories": [
+      "Художественная литература"
+    ],
+    "category": "Художественная литература",
+    "genres": [
+      "Письма и переписка"
+    ],
+    "annotation": "",
+    "rack": "6",
+    "shelf": "2",
+    "inventoryNumber": "B-0057",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0057.pdf",
+    "published": true,
+    "ocrUrl": "",
+    "processing": true,
+    "toc": []
+  },
+  {
     "id": "B-0056",
     "title": "Примерные дневные нормы выработки и сдельные расценки работ в трудоднях",
     "authors": [
@@ -46,6 +71,7 @@ export const books: Book[] = [
     "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0056.pdf",
     "published": true,
     "ocrUrl": "",
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0056_cover.jpg",
     "processing": false,
     "toc": [
       {
@@ -208,8 +234,7 @@ export const books: Book[] = [
         "title": "л) По уходу за овцами",
         "page": 119
       }
-    ],
-    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0056_cover.jpg"
+    ]
   },
   {
     "id": "B-0055",
