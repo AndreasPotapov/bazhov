@@ -43,10 +43,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0056",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0056.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0056.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "1. Примерное распределение по группам колхозных работ по степени трудности их выполнения и требуемой квалификации",
@@ -208,7 +208,8 @@ export const books: Book[] = [
         "title": "л) По уходу за овцами",
         "page": 119
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0056_cover.jpg"
   },
   {
     "id": "B-0055",
