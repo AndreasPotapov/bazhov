@@ -88,10 +88,10 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "1",
     "inventoryNumber": "B-0047",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0047.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0047.pdf",
     "published": true,
     "ocrUrl": "",
-    "processing": true,
+    "processing": false,
     "toc": [
       {
         "title": "Мастера цветного камня",
@@ -209,7 +209,8 @@ export const books: Book[] = [
         "title": "Комсомольский подарок",
         "page": 142
       }
-    ]
+    ],
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0047_cover.jpg"
   },
   {
     "id": "B-0046",
