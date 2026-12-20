@@ -3144,11 +3144,11 @@ export const books: Book[] = [
     "rack": "6",
     "shelf": "2",
     "inventoryNumber": "B-0042",
-    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0042.pdf",
+    "pdfUrl": "https://storage.yandexcloud.net/bazhov-library-files/scanned-books/B-0042.pdf",
     "published": true,
     "ocrUrl": "",
-    "coverUrl": "",
-    "processing": true,
+    "coverUrl": "https://storage.yandexcloud.net/bazhov-library-files/books/B-0042_cover.jpg",
+    "processing": false,
     "toc": [
       {
         "title": "Вальтер Скотт. Роза. (Перевод Т. Щепкиной-Куперник) ",
